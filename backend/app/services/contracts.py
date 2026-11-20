@@ -128,5 +128,20 @@ def pay_installment(db: Session, inst: Installment) -> Installment:
     return inst
 
 
+STATUS_MESSAGES = {
+    "PENDING_APPROVAL": ("Đã ký hợp đồng", "Hợp đồng {code} đã ký thành công và đang chờ phê duyệt."),
+    "ACTIVE": ("Khoản vay đã được giải ngân", "Hợp đồng {code} đã được phê duyệt và giải ngân."),
+    "SETTLED": ("Đã tất toán khoản vay", "Hợp đồng {code} đã được tất toán. Cảm ơn bạn!"),
+    "CANCELLED": ("Hợp đồng đã huỷ", "Hợp đồng {code} đã được huỷ."),
+}
+
+
 def on_status_changed(db: Session, c: Contract) -> None:
-    """Hook: Task 7 gửi notification."""
+    from app.services.notifications import notify
+
+    title, body = STATUS_MESSAGES[c.status]
+    notify(
+        db, c.user_id, "CONTRACT_STATUS", title, body.format(code=c.code),
+        data={"contract_id": str(c.id), "status": c.status},
+        dedupe_key=f"status:{c.id}:{c.status}",
+    )
