@@ -58,3 +58,28 @@ def active_user(client, phone=PHONE):
     r = client.post(f"/api/v1/kyc/{k['id']}/confirm", json=k["extracted"], headers=auth(t))
     assert r.status_code == 200, r.text
     return t
+
+
+def product_id(client, code="STUDENT"):
+    return next(p["id"] for p in client.get("/api/v1/loan-products").json() if p["code"] == code)
+
+
+def bank_id(client):
+    return client.get("/api/v1/banks").json()[0]["id"]
+
+
+def apply_loan(client, t, amount=12_000_000, term_months=6, payment_day=20, code="STUDENT"):
+    key = client.post("/api/v1/uploads", files={"file": ("a.png", IMG, "image/png")}, headers=auth(t)).json()["key"]
+    return client.post(
+        "/api/v1/loan-applications",
+        json={
+            "product_id": product_id(client, code),
+            "amount": amount,
+            "term_months": term_months,
+            "payment_day": payment_day,
+            "bank_id": bank_id(client),
+            "account_number": "0123456789",
+            "attachment_keys": [key],
+        },
+        headers=auth(t),
+    )

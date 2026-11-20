@@ -47,3 +47,11 @@ def app():
 @pytest.fixture
 def client(app):
     return TestClient(app)
+
+
+@pytest.fixture
+def seeded(db):
+    from app.seed import seed_reference_data
+
+    seed_reference_data(db)
+    return db
