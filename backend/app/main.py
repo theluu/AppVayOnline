@@ -1,6 +1,7 @@
 from fastapi import APIRouter, FastAPI
 
-from app.api import auth, kyc, loans, me, security
+from app.api import auth, contracts, dev, kyc, loans, me, security
+from app.config import get_settings
 from app.errors import install_error_handlers
 
 
@@ -19,6 +20,9 @@ def create_app() -> FastAPI:
     api.include_router(me.meta_router)
     api.include_router(kyc.router)
     api.include_router(loans.router)
+    api.include_router(contracts.router)
+    if get_settings().is_dev:
+        api.include_router(dev.router)
     api.include_router(security.router)
     app.include_router(api)
     return app

@@ -15,7 +15,7 @@ PIN_RE = re.compile(r"^\d{6}$")
 
 
 def hash_secret(s: str) -> str:
-    return bcrypt.hashpw(s.encode(), bcrypt.gensalt(rounds=10)).decode()
+    return bcrypt.hashpw(s.encode(), bcrypt.gensalt(rounds=4 if get_settings().app_env == "test" else 12)).decode()
 
 
 def verify_secret(s: str, h: str | None) -> bool:

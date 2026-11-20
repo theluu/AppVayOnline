@@ -83,3 +83,22 @@ def apply_loan(client, t, amount=12_000_000, term_months=6, payment_day=20, code
         },
         headers=auth(t),
     )
+
+
+B64_IMG = "iVBORw0KGgpmYWtlLWltYWdlLWJ5dGVz"  # base64 of IMG
+
+
+def sign_contract(client, t, cid, otp=DEV_OTP):
+    r = client.post(f"/api/v1/contracts/{cid}/sign/start",
+                    json={"signature_png_b64": B64_IMG, "face_png_b64": B64_IMG}, headers=auth(t))
+    assert r.status_code == 200, r.text
+    return client.post(f"/api/v1/contracts/{cid}/sign/confirm",
+                       json={"challenge_id": r.json()["challenge_id"], "otp": otp}, headers=auth(t))
+
+
+def active_contract(client, t):
+    cid = apply_loan(client, t).json()["id"]
+    assert sign_contract(client, t, cid).status_code == 200
+    r = client.post(f"/api/v1/dev/contracts/{cid}/approve")
+    assert r.status_code == 200, r.text
+    return cid
