@@ -1,6 +1,6 @@
 from fastapi import APIRouter, FastAPI
 
-from app.api import auth
+from app.api import auth, me, security
 from app.errors import install_error_handlers
 
 
@@ -15,6 +15,8 @@ def create_app() -> FastAPI:
         return {"status": "ok"}
 
     api.include_router(auth.router)
+    api.include_router(me.router)
+    api.include_router(security.router)
     app.include_router(api)
     return app
 

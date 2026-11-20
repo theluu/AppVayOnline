@@ -47,3 +47,54 @@ def create_user(db: Session, phone: str, email: str | None, password: str) -> Us
     db.add(user)
     db.commit()
     return user
+
+
+INVALID_CREDENTIALS = ("INVALID_CREDENTIALS", "Số điện thoại hoặc mật khẩu không đúng")
+
+
+def authenticate(db: Session, phone: str, password: str) -> User:
+    from app.services.security import verify_secret
+
+    user = db.query(User).filter(User.phone == phone).one_or_none()
+    if user is None or not verify_secret(password, user.password_hash):
+        raise AppError(*INVALID_CREDENTIALS, 401)
+    if user.status == "LOCKED":
+        raise AppError("ACCOUNT_LOCKED", "Tài khoản đã bị khoá", 403)
+    return user
+
+
+def rotate_refresh(db: Session, raw: str) -> dict:
+    now = datetime.now(timezone.utc)
+    rt = db.query(RefreshToken).filter(RefreshToken.token_hash == sha256(raw)).one_or_none()
+    if rt is None or rt.revoked_at is not None or rt.expires_at < now:
+        raise AppError("UNAUTHORIZED", "Phiên đăng nhập đã hết hạn", 401)
+    if rt.used_at is not None:
+        revoke_family(db, rt.family_id)
+        raise AppError("TOKEN_REUSED", "Phiên đăng nhập không hợp lệ, vui lòng đăng nhập lại", 401)
+    rt.used_at = now
+    user = db.get(User, rt.user_id)
+    return issue_tokens(db, user, rt.device_id, family_id=rt.family_id)
+
+
+def revoke_family(db: Session, family_id: uuid.UUID) -> None:
+    now = datetime.now(timezone.utc)
+    db.query(RefreshToken).filter(
+        RefreshToken.family_id == family_id, RefreshToken.revoked_at.is_(None)
+    ).update({RefreshToken.revoked_at: now})
+    db.commit()
+
+
+def logout(db: Session, user: User, raw: str) -> None:
+    rt = db.query(RefreshToken).filter(
+        RefreshToken.token_hash == sha256(raw), RefreshToken.user_id == user.id
+    ).one_or_none()
+    if rt is not None:
+        revoke_family(db, rt.family_id)
+
+
+def revoke_all(db: Session, user: User) -> None:
+    now = datetime.now(timezone.utc)
+    db.query(RefreshToken).filter(
+        RefreshToken.user_id == user.id, RefreshToken.revoked_at.is_(None)
+    ).update({RefreshToken.revoked_at: now})
+    db.commit()

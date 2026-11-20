@@ -34,3 +34,22 @@ class TokenPair(BaseModel):
     access_token: str
     refresh_token: str
     token_type: str = "bearer"
+
+
+class Login(BaseModel):
+    phone: Phone
+    password: str
+    device_id: str | None = None
+
+
+class RefreshIn(BaseModel):
+    refresh_token: str
+
+
+class PhoneIn(BaseModel):
+    phone: Phone
+
+
+class ResetPassword(BaseModel):
+    verified_token: str
+    new_password: str
