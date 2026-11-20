@@ -36,3 +36,25 @@ def otp_verified_token(client, start_path, phone=PHONE, headers=None):
     )
     assert r.status_code == 200, r.text
     return r.json()["verified_token"]
+
+
+IMG = b"\x89PNG\r\n\x1a\nfake-image-bytes"
+
+
+def kyc_files(selfie=IMG):
+    return {
+        "front": ("front.png", IMG, "image/png"),
+        "back": ("back.png", IMG, "image/png"),
+        "selfie": ("selfie.png", selfie, "image/png"),
+    }
+
+
+def active_user(client, phone=PHONE):
+    """Signup + complete KYC; returns tokens."""
+    t = signup(client, phone=phone)
+    r = client.post("/api/v1/kyc", files=kyc_files(), headers=auth(t))
+    assert r.status_code == 200, r.text
+    k = r.json()
+    r = client.post(f"/api/v1/kyc/{k['id']}/confirm", json=k["extracted"], headers=auth(t))
+    assert r.status_code == 200, r.text
+    return t

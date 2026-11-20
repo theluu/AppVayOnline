@@ -3,3 +3,4 @@ from app.models.user import User  # noqa: F401
 from app.models.otp import OtpChallenge  # noqa: F401
 from app.models.session import RefreshToken  # noqa: F401
 from app.models.device import Device  # noqa: F401
+from app.models.kyc import KycSubmission  # noqa: F401
