@@ -87,7 +87,7 @@ const vi = {
     calc: 'Tính khoản tiền trả góp hàng tháng', sample: 'Xem hợp đồng mẫu', staff: 'Mã chuyên viên chăm sóc', optional: '(không bắt buộc)',
     monthly: 'Trả hàng tháng (dự kiến)', total: 'Tổng tiền phải trả', interest: 'Tổng lãi', rate: 'Lãi suất', perMonth: '/tháng',
     ownAccount: 'Hãy đảm bảo rằng bạn đang sử dụng tài khoản ngân hàng chính chủ', bank: 'Ngân hàng thụ hưởng',
-    chooseBank: 'Chọn ngân hàng', account: 'Số tài khoản', attach: 'Đính kèm ảnh', upload: 'Tải ảnh lên',
+    chooseBank: 'Chọn ngân hàng', account: 'Số tài khoản', submit: 'Gửi hồ sơ vay', accountOwner: 'Chủ tài khoản', attach: 'Đính kèm ảnh', upload: 'Tải ảnh lên',
     attachHint: 'Ảnh giao dịch ngân hàng/Ảnh BHYT/Ảnh giấy tờ tùy thân khác', owner: 'Thông tin Chủ hồ sơ vay',
     resultTitle: 'Đăng ký hồ sơ vay thành công', resultBody: 'Hồ sơ {{code}} đã được tạo. Vui lòng ký hợp đồng để hoàn tất.',
     signNow: 'Ký hợp đồng ngay', amountRange: 'Số tiền vay từ {{min}} đến {{max}}', termMax: 'Thời hạn tối đa {{max}} tháng',

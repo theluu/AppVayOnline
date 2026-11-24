@@ -88,7 +88,7 @@ const en: Dict = {
     dob: 'Date of birth', calc: 'Calculate monthly installment',
     sample: 'View sample contract', staff: 'Advisor code', optional: '(optional)', monthly: 'Monthly payment (estimate)',
     total: 'Total payment', interest: 'Total interest', rate: 'Interest rate', perMonth: '/month',
-    ownAccount: 'Please make sure you use a bank account in your own name', bank: 'Beneficiary bank', chooseBank: 'Choose bank',
+    ownAccount: 'Please make sure you use a bank account in your own name', bank: 'Beneficiary bank', chooseBank: 'Choose bank', submit: 'Submit application', accountOwner: 'Account holder',
     account: 'Account number', attach: 'Attachments', upload: 'Upload photo',
     attachHint: 'Bank statement / health insurance card / other ID documents', owner: 'Applicant information',
     resultTitle: 'Application submitted', resultBody: 'Application {{code}} was created. Please sign the contract to finish.',

@@ -10,8 +10,12 @@ import { colors, font, radius, space } from '@/theme';
 import type { Bank } from './types';
 
 export function BankPicker({
-  banks, value, onChange,
-}: { banks: Bank[]; value: string | null; onChange: (id: string) => void }) {
+  banks, value, onChange, label,
+}: {
+  banks: Bank[]; value: string | null; onChange: (id: string) => void;
+  /** Flat row with a small label above the value (design: Hoan Thanh Ho So Vay). */
+  label?: string;
+}) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState('');
@@ -23,12 +27,24 @@ export function BankPicker({
 
   return (
     <>
-      <Pressable testID="bank-picker" onPress={() => setOpen(true)} style={styles.field}>
-        <Text style={[styles.fieldText, !selected && { color: colors.textMuted }]} numberOfLines={1}>
-          {selected ? `${selected.short_name} – ${selected.name}` : t('loan.chooseBank')}
-        </Text>
-        <Ionicons name="chevron-down" size={18} color={colors.textMuted} />
-      </Pressable>
+      {label ? (
+        <Pressable testID="bank-picker" onPress={() => setOpen(true)} style={styles.rowField}>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.rowLabel}>{label}</Text>
+            <Text style={styles.rowValue} numberOfLines={1}>
+              {selected ? `${selected.short_name} – ${selected.name}` : t('loan.chooseBank')}
+            </Text>
+          </View>
+          <Ionicons name="caret-down" size={14} color={colors.text} />
+        </Pressable>
+      ) : (
+        <Pressable testID="bank-picker" onPress={() => setOpen(true)} style={styles.field}>
+          <Text style={[styles.fieldText, !selected && { color: colors.textMuted }]} numberOfLines={1}>
+            {selected ? `${selected.short_name} – ${selected.name}` : t('loan.chooseBank')}
+          </Text>
+          <Ionicons name="chevron-down" size={18} color={colors.textMuted} />
+        </Pressable>
+      )}
       <Modal visible={open} animationType="slide" onRequestClose={() => setOpen(false)}>
         <SafeAreaView style={{ flex: 1, backgroundColor: colors.white }}>
           <View style={styles.header}>
@@ -69,6 +85,9 @@ const styles = StyleSheet.create({
     borderRadius: radius.md, paddingHorizontal: space.md, marginBottom: space.md,
   },
   fieldText: { flex: 1, fontSize: font.body, color: colors.text },
+  rowField: { flexDirection: 'row', alignItems: 'center', gap: space.md },
+  rowLabel: { fontSize: 15, color: colors.textMuted, marginBottom: 2 },
+  rowValue: { fontSize: font.body, fontWeight: '600', color: colors.text },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: space.lg },
   title: { fontSize: font.h3, fontWeight: '700', color: colors.text },
   search: {
