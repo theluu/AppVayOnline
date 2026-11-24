@@ -17,11 +17,23 @@ from app.services.security import ensure_strong_password, hash_secret, verify_se
 router = APIRouter(prefix="/me", tags=["security"])
 
 
-def verify_pin(user: User, pin: str) -> None:
+MAX_PIN_ATTEMPTS = 5
+
+
+def verify_pin(db: Session, user: User, pin: str) -> None:
+    """Sai PIN quá MAX lần thì khoá PIN, chỉ mở lại bằng Quên mã PIN (OTP)."""
+    db.refresh(user, with_for_update=True)
     if not user.pin_hash:
         raise AppError("PIN_NOT_SET", "Bạn chưa tạo mã PIN", 400)
+    if user.pin_failed_attempts >= MAX_PIN_ATTEMPTS:
+        raise AppError("PIN_LOCKED", "Mã PIN đã bị khoá do nhập sai nhiều lần. Vui lòng dùng Quên mã PIN", 423)
     if not verify_secret(pin, user.pin_hash):
+        user.pin_failed_attempts += 1
+        db.commit()
         raise AppError("PIN_INVALID", "Mã PIN không đúng", 400)
+    if user.pin_failed_attempts:
+        user.pin_failed_attempts = 0
+        db.commit()
 
 
 @router.post("/password", status_code=204)
@@ -45,8 +57,9 @@ def create_pin(body: PinIn, user: User = Depends(current_user), db: Session = De
 
 @router.put("/pin", status_code=204)
 def change_pin(body: ChangePin, user: User = Depends(current_user), db: Session = Depends(get_db)):
-    verify_pin(user, body.old_pin)
+    verify_pin(db, user, body.old_pin)
     user.pin_hash = hash_secret(body.new_pin)
+    user.pin_failed_attempts = 0
     db.add(user)
     db.commit()
 
@@ -63,6 +76,7 @@ def reset_pin(body: ResetPin, user: User = Depends(current_user), db: Session = 
     if claims["phone"] != user.phone:
         raise AppError("UNAUTHORIZED", "Phiên xác thực không hợp lệ", 401)
     user.pin_hash = hash_secret(body.new_pin)
+    user.pin_failed_attempts = 0
     db.add(user)
     db.commit()
     smart_otp.deactivate(db, user)
@@ -82,11 +96,11 @@ def upsert_device(device_id: str, body: DeviceIn, user: User = Depends(current_u
 
 @router.post("/smart-otp/activate", response_model=SmartOtpOut)
 def smart_otp_activate(body: SmartOtpActivate, user: User = Depends(current_user), db: Session = Depends(get_db)):
-    verify_pin(user, body.pin)
+    verify_pin(db, user, body.pin)
     return SmartOtpOut(secret=smart_otp.activate(db, user, body.device_id))
 
 
 @router.post("/smart-otp/deactivate", status_code=204)
 def smart_otp_deactivate(body: PinIn, user: User = Depends(current_user), db: Session = Depends(get_db)):
-    verify_pin(user, body.pin)
+    verify_pin(db, user, body.pin)
     smart_otp.deactivate(db, user)

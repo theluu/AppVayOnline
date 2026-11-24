@@ -22,6 +22,7 @@ docker compose up -d db        # postgres tại localhost:5433 (db snf + snf_tes
 
 ```bash
 cd backend
+cp .env.example .env               # APP_ENV=dev: bật OTP 123456 và /dev endpoints
 uv sync
 uv run alembic upgrade head
 uv run python -m app.seed --demo   # gói vay, ngân hàng + user demo
@@ -78,6 +79,9 @@ npx eslint src
 ```
 
 ## Ghi chú
+
+- `APP_ENV` mặc định là `prod`: khi đó `/dev/*` bị tắt, OTP là mã ngẫu nhiên gửi thật, và bắt buộc đặt `JWT_SECRET` (server từ chối khởi động nếu dùng secret mặc định).
+- Nhập sai PIN 5 lần sẽ khoá PIN (dùng "Quên mã PIN" để mở lại); sai Smart OTP 5 lần sẽ tự huỷ Smart OTP và quay về SMS OTP.
 
 - Hình minh hoạ đang dùng icon placeholder, cần thay bằng asset export từ Figma.
 - Nội dung hợp đồng mẫu, thông tin liên hệ và tài khoản nhận thanh toán là dữ liệu giả, cần SNF cung cấp bản chính thức.

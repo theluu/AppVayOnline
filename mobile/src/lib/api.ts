@@ -46,6 +46,12 @@ function doRefresh(): Promise<string> {
   return refreshing;
 }
 
+/** Refresh thất bại vì phiên hết hạn/thu hồi (401) hoặc không còn refresh token. */
+export function isSessionExpired(e: unknown): boolean {
+  if (e instanceof ApiError) return e.status === 401;
+  return e instanceof Error && e.message === 'no refresh';
+}
+
 function toApiError(e: AxiosError<any>): ApiError {
   const body = e.response?.data?.error;
   if (body?.code) return new ApiError(body.code, body.message, e.response?.status);
@@ -63,8 +69,9 @@ api.interceptors.response.use(
         const access = await doRefresh();
         config.headers.Authorization = `Bearer ${access}`;
         return api.request(config);
-      } catch {
-        await useAuth.getState().logout();
+      } catch (re) {
+        // Chỉ đăng xuất khi phiên thật sự hết hạn; mất mạng / lỗi 5xx thì giữ phiên để thử lại sau.
+        if (isSessionExpired(re)) await useAuth.getState().logout();
         throw toApiError(e);
       }
     }

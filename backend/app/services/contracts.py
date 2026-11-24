@@ -54,7 +54,9 @@ def _b64(data: str) -> bytes:
         raise AppError("INVALID_IMAGE", "Ảnh không hợp lệ", 422)
 
 
-def start_signing(db: Session, user: User, c: Contract, signature_b64: str, face_b64: str) -> dict:
+def start_signing(
+    db: Session, user: User, c: Contract, signature_b64: str, face_b64: str, device_id: str | None = None
+) -> dict:
     _require(c, "UNSIGNED")
     signature, face = _b64(signature_b64), _b64(face_b64)
     if not signature:
@@ -65,7 +67,8 @@ def start_signing(db: Session, user: User, c: Contract, signature_b64: str, face
     c.signature_key = st.save(f"contracts/{c.id}", signature, "png")
     c.face_key = st.save(f"contracts/{c.id}", face, "png")
     db.commit()
-    if smart_otp.active_device(db, user) is not None:
+    d = smart_otp.active_device(db, user)
+    if d is not None and device_id is not None and d.device_id == device_id:
         return {"method": "SMART_OTP", "challenge_id": None}
     ch = create_otp(db, user.phone, "SIGN_CONTRACT", ref=str(c.id))
     return {"method": "SMS", "challenge_id": ch.id}

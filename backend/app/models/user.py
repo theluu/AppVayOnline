@@ -1,7 +1,7 @@
 import uuid
 from datetime import date
 
-from sqlalchemy import String, Date
+from sqlalchemy import Date, Integer, String
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.models.base import Base, IdMixin, TimestampMixin
@@ -14,6 +14,7 @@ class User(IdMixin, TimestampMixin, Base):
     email: Mapped[str | None] = mapped_column(String(255))
     password_hash: Mapped[str | None] = mapped_column(String(100))
     pin_hash: Mapped[str | None] = mapped_column(String(100))
+    pin_failed_attempts: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
     status: Mapped[str] = mapped_column(String(20), default="PENDING_KYC")
     customer_code: Mapped[str] = mapped_column(String(11), unique=True)
     language: Mapped[str] = mapped_column(String(2), default="vi")

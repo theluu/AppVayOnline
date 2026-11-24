@@ -50,7 +50,7 @@ def document(contract_id: uuid.UUID, user: User = Depends(current_user), db: Ses
 @router.post("/{contract_id}/sign/start", response_model=SignStartOut)
 def sign_start(contract_id: uuid.UUID, body: SignStart, user: User = Depends(current_user), db: Session = Depends(get_db)):
     c = svc.get_owned(db, user, contract_id)
-    return svc.start_signing(db, user, c, body.signature_png_b64, body.face_png_b64)
+    return svc.start_signing(db, user, c, body.signature_png_b64, body.face_png_b64, body.device_id)
 
 
 @router.post("/{contract_id}/sign/confirm", response_model=ContractDetail)

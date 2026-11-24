@@ -67,7 +67,7 @@ def test_smart_otp_signing(client, seeded):
     secret = client.post("/api/v1/me/smart-otp/activate", json={"device_id": "d1", "pin": "123456"}, headers=auth(t)).json()["secret"]
     cid = apply_loan(client, t).json()["id"]
     r = client.post(f"/api/v1/contracts/{cid}/sign/start",
-                    json={"signature_png_b64": B64_IMG, "face_png_b64": B64_IMG}, headers=auth(t))
+                    json={"signature_png_b64": B64_IMG, "face_png_b64": B64_IMG, "device_id": "d1"}, headers=auth(t))
     assert r.json()["method"] == "SMART_OTP"
     r = client.post(f"/api/v1/contracts/{cid}/sign/confirm", json={"otp": pyotp.TOTP(secret).now()}, headers=auth(t))
     assert r.status_code == 200
@@ -98,3 +98,19 @@ def test_contract_document_html(client, seeded):
     assert r.status_code == 200
     assert r.headers["content-type"].startswith("text/html")
     assert c["code"] in r.text and "12.000.000" in r.text
+
+
+def test_signing_from_device_without_smart_otp_falls_back_to_sms(client, seeded):
+    t = active_user(client)
+    client.post("/api/v1/me/pin", json={"pin": "123456"}, headers=auth(t))
+    client.post("/api/v1/me/smart-otp/activate", json={"device_id": "d1", "pin": "123456"}, headers=auth(t))
+    cid = apply_loan(client, t).json()["id"]
+    for device in ("d2", None):
+        body = {"signature_png_b64": B64_IMG, "face_png_b64": B64_IMG}
+        if device:
+            body["device_id"] = device
+        r = client.post(f"/api/v1/contracts/{cid}/sign/start", json=body, headers=auth(t))
+        assert r.json()["method"] == "SMS" and r.json()["challenge_id"]
+    r = client.post(f"/api/v1/contracts/{cid}/sign/confirm",
+                    json={"challenge_id": r.json()["challenge_id"], "otp": "123456"}, headers=auth(t))
+    assert r.json()["status"] == "PENDING_APPROVAL"

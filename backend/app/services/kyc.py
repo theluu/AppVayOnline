@@ -12,7 +12,14 @@ from app.schemas.kyc import IdCardIn
 FACE_THRESHOLD = 0.8
 
 
+def _require_pending(user: User) -> None:
+    # Danh tính đã xác thực là căn cứ của hợp đồng đã ký: không cho eKYC lại sau khi kích hoạt.
+    if user.status != "PENDING_KYC":
+        raise AppError("INVALID_STATE", "Tài khoản đã được xác thực eKYC", 409)
+
+
 def submit(db: Session, user: User, front: bytes, back: bytes, selfie: bytes) -> KycSubmission:
+    _require_pending(user)
     st = get_storage()
     sub = KycSubmission(
         user_id=user.id,
@@ -37,6 +44,7 @@ def confirm(db: Session, user: User, kyc_id: uuid.UUID, data: IdCardIn) -> User:
     sub = db.get(KycSubmission, kyc_id)
     if sub is None or sub.user_id != user.id:
         raise AppError("NOT_FOUND", "Không tìm thấy hồ sơ eKYC", 404)
+    _require_pending(user)
     if sub.status != "EXTRACTED":
         raise AppError("INVALID_STATE", "Hồ sơ eKYC không ở trạng thái chờ xác nhận", 409)
     sub.status = "CONFIRMED"

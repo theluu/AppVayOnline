@@ -67,3 +67,19 @@ it('maps backend error body to ApiError', async () => {
     message: 'Số điện thoại đã được đăng ký',
   });
 });
+
+it('keeps the session when refresh fails for a non-auth reason (offline / 5xx)', async () => {
+  const logout = jest.fn();
+  useAuth.setState({ logout });
+  api.defaults.adapter = (config) => {
+    if (config.url === '/auth/refresh') {
+      const err: any = new Error('Network Error');
+      err.isAxiosError = true;
+      err.config = config;
+      return Promise.reject(err);
+    }
+    return respond(config, 401, { error: { code: 'UNAUTHORIZED', message: 'x' } });
+  };
+  await expect(api.get('/me')).rejects.toBeInstanceOf(ApiError);
+  expect(logout).not.toHaveBeenCalled();
+});

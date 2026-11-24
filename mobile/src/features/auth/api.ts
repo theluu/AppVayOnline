@@ -1,7 +1,7 @@
 import { Platform } from 'react-native';
 
 import i18n from '@/i18n';
-import { api, refreshTokens } from '@/lib/api';
+import { api, isSessionExpired, refreshTokens } from '@/lib/api';
 import { getDeviceId, KEYS, secure } from '@/lib/storage';
 import { type Profile, type Tokens, useAuth } from '@/stores/auth';
 
@@ -40,8 +40,13 @@ async function registerDevice() {
 }
 
 export async function signIn(tokens: Tokens): Promise<Profile> {
+  const previousPhone = useAuth.getState().rememberedPhone;
   await useAuth.getState().setTokens(tokens);
   const me = await loadMe();
+  if (previousPhone && previousPhone !== me.phone) {
+    // Người khác đăng nhập trên máy này: không kế thừa sinh trắc học / Smart OTP của người trước.
+    await Promise.all([secure.del(KEYS.biometricRefresh), secure.del(KEYS.smartOtpSecret)]);
+  }
   registerDevice();
   return me;
 }
@@ -54,8 +59,9 @@ export async function bootstrapSession(): Promise<void> {
   try {
     await refreshTokens(rt);
     await loadMe();
-  } catch {
-    await useAuth.getState().logout();
+  } catch (e) {
+    // Mở app khi offline/server lỗi: giữ refresh token, chỉ đăng xuất khi phiên hết hạn.
+    if (isSessionExpired(e)) await useAuth.getState().logout();
   }
 }
 

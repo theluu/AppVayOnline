@@ -65,7 +65,7 @@ def authenticate(db: Session, phone: str, password: str) -> User:
 
 def rotate_refresh(db: Session, raw: str) -> dict:
     now = datetime.now(timezone.utc)
-    rt = db.query(RefreshToken).filter(RefreshToken.token_hash == sha256(raw)).one_or_none()
+    rt = db.query(RefreshToken).filter(RefreshToken.token_hash == sha256(raw)).with_for_update().one_or_none()
     if rt is None or rt.revoked_at is not None or rt.expires_at < now:
         raise AppError("UNAUTHORIZED", "Phiên đăng nhập đã hết hạn", 401)
     if rt.used_at is not None:

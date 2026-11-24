@@ -39,7 +39,7 @@ def create_otp(
 def verify_otp(
     db: Session, challenge_id: uuid.UUID, code: str, now: datetime | None = None
 ) -> OtpChallenge:
-    ch = db.get(OtpChallenge, challenge_id)
+    ch = db.get(OtpChallenge, challenge_id, with_for_update=True)
     if ch is None:
         raise AppError("OTP_NOT_FOUND", "Mã xác thực không tồn tại", 404)
     if ch.verified_at is not None:
