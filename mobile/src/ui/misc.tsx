@@ -112,6 +112,7 @@ export const ILLUSTRATIONS = {
   onboarding2: require('../../assets/images/design/onboarding-2.png'),
   onboarding3: require('../../assets/images/design/onboarding-3.png'),
   prelogin: require('../../assets/images/design/prelogin.png'),
+  verifying: require('../../assets/images/design/verifying.png'),
 } satisfies Record<string, ImageSourcePropType>;
 
 /** Design illustration if `image` is given, otherwise an icon placeholder. */
