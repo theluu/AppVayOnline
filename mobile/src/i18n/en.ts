@@ -94,7 +94,7 @@ const en: Dict = {
     title: 'Profile', info: 'Personal information', changePassword: 'Change password', pin: 'PIN', createPin: 'Create PIN',
     changePin: 'Change PIN', forgotPin: 'Forgot PIN', language: 'Language', contact: 'Contact', logout: 'Log out', security: 'Security',
     biometric: 'Fingerprint / Face ID login', smartOtp: 'Smart OTP', oldPassword: 'Current password', newPassword: 'New password',
-    oldPin: 'Enter current PIN', newPin: 'Enter new PIN', confirmPin: 'Confirm new PIN', pinMismatch: 'PINs do not match',
+    oldPin: 'Enter current PIN', newPin: 'Enter new PIN', confirmPin: 'Confirm new PIN', pinMismatch: 'PINs do not match', pinInvalid: 'PIN must be 6 digits',
     enterPin: 'Enter PIN', saved: 'Saved', pinCreated: 'PIN created', pinChanged: 'PIN changed', passwordChanged: 'Password changed',
     needPin: 'Please create a PIN first', biometricUnavailable: 'Biometrics are not available or not set up on this device',
     biometricOn: 'Biometric login enabled', biometricOff: 'Biometric login disabled',

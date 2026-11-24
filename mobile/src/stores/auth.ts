@@ -69,6 +69,7 @@ export const useAuth = create<AuthState>((set, get) => ({
       secure.del(KEYS.rememberedPhone),
       secure.del(KEYS.rememberedName),
       secure.del(KEYS.biometricRefresh),
+      secure.del(KEYS.smartOtpSecret),
     ]);
   },
 

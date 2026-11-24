@@ -94,7 +94,7 @@ const vi = {
     changePin: 'Thay đổi mã PIN', forgotPin: 'Quên mã PIN', language: 'Ngôn ngữ', contact: 'Liên hệ', logout: 'Đăng xuất',
     security: 'Bảo mật', biometric: 'Đăng nhập bằng vân tay / Face ID', smartOtp: 'Smart OTP', oldPassword: 'Mật khẩu hiện tại',
     newPassword: 'Mật khẩu mới', oldPin: 'Nhập mã PIN hiện tại', newPin: 'Nhập mã PIN mới', confirmPin: 'Nhập lại mã PIN mới',
-    pinMismatch: 'Mã PIN không khớp', enterPin: 'Nhập mã PIN', saved: 'Đã lưu thay đổi', pinCreated: 'Tạo mã PIN thành công',
+    pinMismatch: 'Mã PIN không khớp', pinInvalid: 'Mã PIN gồm 6 chữ số', enterPin: 'Nhập mã PIN', saved: 'Đã lưu thay đổi', pinCreated: 'Tạo mã PIN thành công',
     pinChanged: 'Đổi mã PIN thành công', passwordChanged: 'Đổi mật khẩu thành công', needPin: 'Bạn cần tạo mã PIN trước',
     biometricUnavailable: 'Thiết bị chưa hỗ trợ hoặc chưa cài đặt sinh trắc học', biometricOn: 'Đã bật đăng nhập sinh trắc học',
     biometricOff: 'Đã tắt đăng nhập sinh trắc học', smartOtpTitle: 'Cài đặt SmartOTP\nBảo mật và thuận tiện hơn',

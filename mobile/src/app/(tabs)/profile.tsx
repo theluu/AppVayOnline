@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { signOut } from '@/features/auth/api';
 import { useAuth } from '@/stores/auth';
 import { colors, font, space } from '@/theme';
 import { ListItem, SectionTitle } from '@/ui';
@@ -13,7 +14,7 @@ export default function ProfileTab() {
   const logout = () =>
     Alert.alert(t('profile.logout'), t('profile.logoutConfirm'), [
       { text: t('common.cancel'), style: 'cancel' },
-      { text: t('profile.logout'), style: 'destructive', onPress: () => useAuth.getState().logout() },
+      { text: t('profile.logout'), style: 'destructive', onPress: () => void signOut() },
     ]);
 
   return (
