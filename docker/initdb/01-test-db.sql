@@ -1,0 +1,1 @@
+CREATE DATABASE snf_test OWNER snf;
