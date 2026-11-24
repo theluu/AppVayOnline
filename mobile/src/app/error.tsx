@@ -1,22 +1,21 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
-import { Button, H1, Illustration, Muted, Screen } from '@/ui';
+import { ErrorPage } from '@/ui';
 
+/** Network / generic failure page. `retry` is the route to reload. */
 export default function ErrorScreen() {
   const { t } = useTranslation();
-  const { message, retry } = useLocalSearchParams<{ message?: string; retry?: string }>();
+  const { retry } = useLocalSearchParams<{ retry?: string }>();
   return (
-    <Screen
-      footer={
-        <Button
-          title={retry ? t('common.retry') : t('common.close')}
-          onPress={() => (retry ? router.replace(retry as any) : router.back())}
-        />
-      }>
-      <Illustration icon="alert-circle-outline" />
-      <H1>{t('common.errorTitle')}</H1>
-      <Muted>{message ?? t('errors.generic')}</Muted>
-    </Screen>
+    <ErrorPage
+      kind="offline"
+      title={t('errors.offlineTitle')}
+      body={t('errors.offlineBody')}
+      action={{
+        title: t('errors.reload'),
+        onPress: () => (retry ? router.replace(retry as never) : router.canGoBack() ? router.back() : router.replace('/')),
+      }}
+    />
   );
 }

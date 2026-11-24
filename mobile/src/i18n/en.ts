@@ -2,7 +2,7 @@ import type { Dict } from './vi';
 
 const en: Dict = {
   common: {
-    continue: 'Continue', confirm: 'Confirm', cancel: 'Cancel', back: 'Back', done: 'Done', retry: 'Retry', skip: 'Skip', join: 'Join now',
+    continue: 'Continue', confirm: 'Confirm', cancel: 'Cancel', back: 'Back', done: 'Done', retry: 'Retry', skip: 'Skip', join: 'Join now', exit: 'Exit',
     save: 'Save', close: 'Close', home: 'Back to home', loading: 'Loading...', terms: 'Terms and conditions',
     agree: 'I agree to the', errorTitle: 'Something went wrong', months: 'months', month: 'Month', year: 'Year',
     empty: 'No data yet', resendIn: 'Resend code in {{s}}s', resend: 'Resend code',
@@ -83,6 +83,11 @@ const en: Dict = {
     successBody: 'Contract {{code}} is awaiting SnF approval and disbursement.', info: 'Contract information', code: 'Contract code',
     product: 'Loan', amount: 'Amount', term: 'Term', created: 'Submitted on', payDay: 'Payment day', bank: 'Receiving account',
     schedule: 'Estimated schedule',
+    checkWarning: 'Make sure you carefully review all the content below', notice: 'Notice',
+    pendingTitle: 'Contract awaiting approval', pendingBody: 'You will be notified as soon as the contract is approved.',
+    cancelledTitle: 'Contract cancelled', reject: 'Decline', consentTitle: 'Confirm signing contract {{code}}',
+    consent1: 'I have read and agree to the Terms and conditions', consent2: 'I confirm SNF has provided me with full information',
+    consent3: 'I agree to the loan amount of {{amount}}', disbursementBody: 'Bank transfer to your account',
   },
   loans: {
     title: 'My loans', general: 'General', schedule: 'Schedule', status: 'Status', notice: 'Notice', dueSoon: 'Payment due soon',
@@ -91,8 +96,14 @@ const en: Dict = {
     remaining: 'Outstanding principal', nextDue: 'Next installment', period: 'Period {{n}}', principal: 'Principal',
     interest: 'Interest', payInfo: 'Payment information', payBank: 'Bank', payAccount: 'Account number', payName: 'Account name',
     payContent: 'Transfer note', payAmount: 'Amount', payDue: 'Due date', copied: 'Copied', paid: 'Paid {{n}}/{{total}} periods',
+    dueToday: 'Payment due', dueTodayBody: 'This loan is due today {{date}}',
+    overdue: 'Overdue by {{n}} days', overdueBody: 'This loan has been overdue for {{n}} days since {{date}}',
+    dueSoonBadge: 'Payment due soon', colDue: 'Due date', colAmount: 'Amount', colStatus: 'Status',
+    payTitle: 'Pay installment', payInfoTitle: 'Payment details', payPeriod: 'Period',
+    guideBody: 'To complete the payment, please transfer the amount to the account below with the content',
+    transferTo: 'Transfer to account', days: '{{n}} days',
   },
-  notifications: { title: 'Notifications', readAll: 'Mark all read', empty: 'You have no notifications' },
+  notifications: { title: 'Notifications', readAll: 'Mark all read', empty: 'You have no notifications', new: 'New', viewDetail: 'View details' },
   profile: {
     title: 'Profile', info: 'Personal information', changePassword: 'Change password', pin: 'PIN', createPin: 'Create PIN',
     changePin: 'Change PIN', forgotPin: 'Forgot PIN', language: 'Language', contact: 'Contact', logout: 'Log out', security: 'Security',
@@ -111,6 +122,9 @@ const en: Dict = {
   errors: {
     NETWORK_ERROR: 'Cannot reach the server. Please check your connection and try again.',
     generic: 'Something went wrong. Please try again later.',
+    notFoundTitle: "Sorry,\nWe couldn't find the page you're looking for",
+    notFoundBody: 'Tap the button below to go back home', backHome: 'Back to home',
+    offlineTitle: 'Offline,\nPlease check your network connection', offlineBody: 'Tap the button below to reload', reload: 'Reload',
   },
 };
 

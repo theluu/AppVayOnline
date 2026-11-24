@@ -68,25 +68,33 @@ export function Checkbox({
   );
 }
 
-const ICON_BG: Record<string, string> = {
+export const ICON_BG: Record<string, string> = {
   red: '#F7685B', blue: '#3B9AF5', orange: '#F78A4E', green: '#5FB35F', teal: '#26B5A0', purple: '#9B86E8',
 };
 
 export function ListItem({
-  title, icon, tint = 'red', onPress, badge, subtitle, right,
+  title, icon, tint = 'red', onPress, badge, subtitle, right, flat, small, titleStyle,
 }: {
   title: string; icon?: keyof typeof Ionicons.glyphMap; tint?: keyof typeof ICON_BG; onPress?: () => void;
   badge?: number; subtitle?: string; right?: ReactNode;
+  /** Full-width row with a divider instead of a floating card (design: product list, profile menu). */
+  flat?: boolean;
+  /** Smaller icon tile (profile menu). */
+  small?: boolean;
+  titleStyle?: object;
 }) {
   return (
-    <Pressable onPress={onPress} style={({ pressed }) => [styles.item, pressed && { opacity: 0.8 }]}>
+    <Pressable
+      onPress={onPress}
+      disabled={!onPress}
+      style={({ pressed }) => [flat ? styles.flatItem : styles.item, small && styles.smallItem, pressed && { opacity: 0.8 }]}>
       {icon && (
-        <View style={[styles.itemIcon, { backgroundColor: ICON_BG[tint] }]}>
-          <Ionicons name={icon} size={20} color={colors.white} />
+        <View style={[small ? styles.itemIconSmall : styles.itemIcon, { backgroundColor: ICON_BG[tint] }]}>
+          <Ionicons name={icon} size={small ? 14 : 20} color={colors.white} />
         </View>
       )}
       <View style={{ flex: 1 }}>
-        <Text style={styles.itemTitle}>{title}</Text>
+        <Text style={[styles.itemTitle, small && { fontSize: 15 }, titleStyle]}>{title}</Text>
         {!!subtitle && <Text style={styles.muted}>{subtitle}</Text>}
       </View>
       {!!badge && (
@@ -155,7 +163,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row', alignItems: 'center', backgroundColor: colors.white, padding: 16,
     borderRadius: radius.lg, marginBottom: space.md, gap: 14,
   },
+  flatItem: {
+    flexDirection: 'row', alignItems: 'center', backgroundColor: colors.white, paddingHorizontal: space.lg,
+    paddingVertical: 18, gap: 14, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border,
+  },
+  smallItem: { paddingVertical: 13 },
   itemIcon: { width: 40, height: 40, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
+  itemIconSmall: { width: 24, height: 24, borderRadius: 6, alignItems: 'center', justifyContent: 'center' },
   itemTitle: { fontSize: font.body, color: colors.text },
   count: {
     minWidth: 22, height: 22, borderRadius: 11, backgroundColor: colors.primary, alignItems: 'center',

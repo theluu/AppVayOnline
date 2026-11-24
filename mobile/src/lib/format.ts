@@ -58,3 +58,10 @@ export function amountInWordsVi(amount: number): string {
   const s = parts.filter(Boolean).join(' ');
   return `${s.charAt(0).toUpperCase()}${s.slice(1)} đồng`;
 }
+
+/** Local time as "HH:mm - dd/MM/yyyy" (notification timestamps in the design). */
+export function formatDateTime(iso: string): string {
+  const d = new Date(iso);
+  const p = (n: number) => String(n).padStart(2, '0');
+  return `${p(d.getHours())}:${p(d.getMinutes())} - ${p(d.getDate())}/${p(d.getMonth() + 1)}/${d.getFullYear()}`;
+}

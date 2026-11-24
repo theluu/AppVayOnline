@@ -3,14 +3,15 @@ import * as Clipboard from 'expo-clipboard';
 import { useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Alert, Platform, Pressable, StyleSheet, ToastAndroid, View } from 'react-native';
-import { Text } from '@/ui/typography';
 
 import { usePaymentInfo } from '@/features/loans/api';
+import { dueState } from '@/features/loans/dates';
 import { formatDate, formatVnd } from '@/lib/format';
-import { colors, font, space } from '@/theme';
-import { Card, Muted, Screen } from '@/ui';
+import { colors, font, radius, space } from '@/theme';
+import { InfoField, Screen, StatusBadge } from '@/ui';
+import { Text } from '@/ui/typography';
 
-function Row({ label, value, copyable }: { label: string; value: string; copyable?: boolean }) {
+function CopyButton({ value }: { value: string }) {
   const { t } = useTranslation();
   const copy = async () => {
     await Clipboard.setStringAsync(value);
@@ -18,16 +19,17 @@ function Row({ label, value, copyable }: { label: string; value: string; copyabl
     else Alert.alert(t('loans.copied'));
   };
   return (
-    <View style={styles.row}>
-      <View style={{ flex: 1 }}>
-        <Text style={styles.label}>{label}</Text>
-        <Text style={styles.value}>{value}</Text>
-      </View>
-      {copyable && (
-        <Pressable accessibilityLabel={`copy-${label}`} onPress={copy} hitSlop={10}>
-          <Ionicons name="copy-outline" size={20} color={colors.primary} />
-        </Pressable>
-      )}
+    <Pressable accessibilityLabel={`copy-${value}`} onPress={copy} hitSlop={10}>
+      <Ionicons name="copy-outline" size={20} color={colors.text} />
+    </Pressable>
+  );
+}
+
+function SummaryRow({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <View style={styles.sumRow}>
+      <Text style={styles.sumLabel}>{label}</Text>
+      {children}
     </View>
   );
 }
@@ -37,32 +39,71 @@ export default function PaymentInfoScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { data: p, isLoading } = usePaymentInfo(id);
 
-  return (
-    <Screen back title={t('loans.payInfo')} bg={colors.bg}>
-      {isLoading || !p ? (
+  if (isLoading || !p) {
+    return (
+      <Screen back title={t('loans.payTitle')}>
         <ActivityIndicator color={colors.primary} />
-      ) : (
-        <>
-          <Muted style={{ marginBottom: space.md }}>{t('loans.disbursementBody')}</Muted>
-          <Card>
-            <Row label={t('loans.payBank')} value={p.bank_name} />
-            <Row label={t('loans.payAccount')} value={p.account_number} copyable />
-            <Row label={t('loans.payName')} value={p.account_name} />
-            <Row label={t('loans.payContent')} value={p.transfer_content} copyable />
-            <Row label={t('loans.payAmount')} value={formatVnd(p.amount)} />
-            {p.due_date && <Row label={t('loans.payDue')} value={formatDate(p.due_date)} />}
-          </Card>
-        </>
-      )}
+      </Screen>
+    );
+  }
+  const due = dueState(p.due_date, new Date());
+
+  return (
+    <Screen back title={t('loans.payTitle')} bg={colors.bg} contentStyle={{ padding: 0, paddingBottom: space.lg }}>
+      <View style={styles.summary}>
+        <Text style={styles.h}>{t('loans.payInfoTitle')}</Text>
+        {p.due_date && (
+          <SummaryRow label={t('loans.payDue')}>
+            <Text style={styles.sumValue}>{formatDate(p.due_date)}</Text>
+          </SummaryRow>
+        )}
+        <SummaryRow label={t('loans.payAmount')}>
+          <Text style={styles.sumValue}>{formatVnd(p.amount)}</Text>
+        </SummaryRow>
+        {due && (
+          <SummaryRow label={t('loans.status')}>
+            <View style={styles.statusVal}>
+              <StatusBadge status={due.kind === 'OVERDUE' ? 'OVERDUE' : 'DUE_SOON'} label={t(`status.${due.kind === 'OVERDUE' ? 'OVERDUE' : 'DUE_SOON'}`)} />
+              {due.kind === 'OVERDUE' && <Text style={styles.days}>{t('loans.days', { n: due.days })}</Text>}
+            </View>
+          </SummaryRow>
+        )}
+      </View>
+
+      <View style={styles.card}>
+        <Text style={styles.h}>{t('loans.guide')}</Text>
+        <Text style={styles.muted}>{t('loans.guideBody')}</Text>
+        <View style={styles.contentBox}>
+          <Text style={[styles.sumValue, { flex: 1 }]}>{p.transfer_content}</Text>
+          <CopyButton value={p.transfer_content} />
+        </View>
+        <Text style={[styles.h, { marginTop: space.lg }]}>{t('loans.transferTo')}</Text>
+        <InfoField label={t('loans.payBank')} value={p.bank_name} />
+        <View style={styles.copyRow}>
+          <View style={{ flex: 1 }}>
+            <InfoField label={t('loans.payAccount')} value={p.account_number} />
+          </View>
+          <CopyButton value={p.account_number} />
+        </View>
+        <InfoField label={t('loans.payName')} value={p.account_name} />
+      </View>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  row: {
-    flexDirection: 'row', alignItems: 'center', paddingVertical: 12, borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: colors.border,
+  summary: { backgroundColor: colors.white, padding: space.lg, gap: 10 },
+  h: { fontSize: font.body, fontWeight: '600', color: colors.text, marginBottom: space.sm },
+  sumRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  sumLabel: { fontSize: 15, color: colors.textMuted },
+  sumValue: { fontSize: 15, color: colors.text },
+  statusVal: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  days: { fontSize: font.tiny, color: colors.text },
+  card: { backgroundColor: colors.white, borderRadius: radius.md, margin: space.lg, padding: space.lg },
+  muted: { fontSize: 15, lineHeight: 22, color: colors.textMuted, marginBottom: space.md },
+  contentBox: {
+    flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderColor: colors.border, borderRadius: 10,
+    paddingHorizontal: space.md, paddingVertical: 12,
   },
-  label: { fontSize: font.tiny, color: colors.textMuted },
-  value: { fontSize: font.body, color: colors.text, fontWeight: '600', marginTop: 2 },
+  copyRow: { flexDirection: 'row', alignItems: 'center' },
 });

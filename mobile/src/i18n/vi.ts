@@ -1,7 +1,7 @@
 const vi = {
   common: {
     continue: 'Tiếp tục', confirm: 'Xác nhận', cancel: 'Huỷ', back: 'Quay lại', done: 'Hoàn tất', retry: 'Thử lại',
-    skip: 'Bỏ qua', join: 'Tham gia ngay', save: 'Lưu', close: 'Đóng', home: 'Về trang chủ', loading: 'Đang tải...', terms: 'Điều khoản và điều kiện',
+    skip: 'Bỏ qua', join: 'Tham gia ngay', exit: 'Thoát', save: 'Lưu', close: 'Đóng', home: 'Về trang chủ', loading: 'Đang tải...', terms: 'Điều khoản và điều kiện',
     agree: 'Tôi đồng ý với', errorTitle: 'Đã có lỗi xảy ra', months: 'tháng', month: 'Tháng', year: 'Năm',
     empty: 'Chưa có dữ liệu', resendIn: 'Gửi lại mã sau {{s}}s', resend: 'Gửi lại mã',
   },
@@ -81,6 +81,11 @@ const vi = {
     successTitle: 'Ký hợp đồng thành công', successBody: 'Hợp đồng {{code}} đang chờ SnF phê duyệt và giải ngân.',
     info: 'Thông tin hợp đồng', code: 'Mã hợp đồng', product: 'Khoản vay', amount: 'Số tiền vay', term: 'Thời hạn vay',
     created: 'Ngày gửi hồ sơ', payDay: 'Ngày thanh toán', bank: 'Tài khoản nhận tiền', schedule: 'Lịch thanh toán dự kiến',
+    checkWarning: 'Đảm bảo rằng bạn sẽ kiểm tra kỹ toàn bộ nội dung dưới đây', notice: 'Thông báo',
+    pendingTitle: 'Hợp đồng đang chờ được phê duyệt', pendingBody: 'Bạn sẽ nhận được thông báo ngay khi hợp đồng được phê duyệt.',
+    cancelledTitle: 'Hợp đồng đã bị hủy', reject: 'Từ chối ký', consentTitle: 'Xác nhận Ký hợp đồng {{code}}',
+    consent1: 'Tôi đã đọc và đồng ý với Điều khoản và điều kiện', consent2: 'Tôi xác nhận đã được SNF cung cấp đầy đủ thông tin',
+    consent3: 'Tôi xác nhận đồng ý với hạn mức vay {{amount}}', disbursementBody: 'Chuyển khoản tới tài khoản ngân hàng của bạn',
   },
   loans: {
     title: 'Danh sách khoản vay', general: 'Thông tin chung', schedule: 'Lịch thanh toán', status: 'Trạng thái',
@@ -90,8 +95,14 @@ const vi = {
     nextDue: 'Kỳ thanh toán tiếp theo', period: 'Kỳ {{n}}', principal: 'Gốc', interest: 'Lãi', payInfo: 'Thông tin thanh toán',
     payBank: 'Ngân hàng', payAccount: 'Số tài khoản', payName: 'Chủ tài khoản', payContent: 'Nội dung chuyển khoản',
     payAmount: 'Số tiền', payDue: 'Hạn thanh toán', copied: 'Đã sao chép', paid: 'Đã trả {{n}}/{{total}} kỳ',
+    dueToday: 'Đến hạn thanh toán', dueTodayBody: 'Khoản vay này đến hạn thanh toán vào hôm nay {{date}}',
+    overdue: 'Quá hạn thanh toán {{n}} ngày', overdueBody: 'Khoản vay này quá hạn thanh toán {{n}} ngày kể từ ngày {{date}}',
+    dueSoonBadge: 'Sắp đến hạn thanh toán', colDue: 'Hạn thanh toán', colAmount: 'Số tiền thanh toán', colStatus: 'Trạng thái',
+    payTitle: 'Thanh toán kỳ hạn vay', payInfoTitle: 'Thông tin khoản thanh toán', payPeriod: 'Kỳ thanh toán',
+    guideBody: 'Để hoàn tất thanh toán, quý khách vui lòng chuyển số tiền thanh toán vào tài khoản dưới đây với nội dung',
+    transferTo: 'Chuyển tới tài khoản', days: '{{n}} ngày',
   },
-  notifications: { title: 'Thông báo', readAll: 'Đọc tất cả', empty: 'Bạn chưa có thông báo nào' },
+  notifications: { title: 'Thông báo', readAll: 'Đọc tất cả', empty: 'Bạn chưa có thông báo nào', new: 'Thông báo mới', viewDetail: 'Xem chi tiết' },
   profile: {
     title: 'Cá nhân', info: 'Thông tin cá nhân', changePassword: 'Thay đổi mật khẩu', pin: 'Mã PIN', createPin: 'Tạo mã PIN',
     changePin: 'Thay đổi mã PIN', forgotPin: 'Quên mã PIN', language: 'Ngôn ngữ', contact: 'Liên hệ', logout: 'Đăng xuất',
@@ -110,6 +121,9 @@ const vi = {
   errors: {
     NETWORK_ERROR: 'Không thể kết nối máy chủ. Vui lòng kiểm tra mạng và thử lại.',
     generic: 'Đã có lỗi xảy ra. Vui lòng thử lại sau.',
+    notFoundTitle: 'Rất tiếc,\nChúng tôi không thể tìm thấy trang bạn đang tìm kiếm',
+    notFoundBody: 'Bấm vào nút bên dưới để quay lại trang chủ', backHome: 'Quay lại trang chủ',
+    offlineTitle: 'Ngoại tuyến,\nVui lòng kiểm tra kết nối mạng của bạn', offlineBody: 'Bấm vào nút bên dưới để tải lại', reload: 'Tải lại',
   },
 };
 

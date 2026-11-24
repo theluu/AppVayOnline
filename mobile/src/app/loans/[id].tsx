@@ -1,13 +1,16 @@
+import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
-import { Text } from '@/ui/typography';
 
 import { useLoan, useSchedule } from '@/features/loans/api';
+import { dueState } from '@/features/loans/dates';
+import { DueNotice } from '@/features/loans/DueNotice';
 import { formatDate, formatVnd } from '@/lib/format';
 import { colors, font, space } from '@/theme';
-import { Button, Card, Field, Notice, Screen, StatusBadge } from '@/ui';
+import { InfoCard, InfoField, InfoPair, Screen, StatusBadge, StatusRow, UnderlineTabs } from '@/ui';
+import { Text } from '@/ui/typography';
 
 type Tab = 'general' | 'schedule';
 
@@ -26,94 +29,102 @@ export default function LoanDetailScreen() {
     );
   }
 
-  const payable = l.status === 'ACTIVE' && !!l.next_due;
+  const due = l.status === 'ACTIVE' && l.next_due ? dueState(l.next_due.due_date, new Date()) : null;
+  const pay = () => router.push({ pathname: '/loans/payment-info', params: { id } });
+  const rows = [...(schedule.data ?? [])].sort((a, b) => b.seq - a.seq);
+
   return (
-    <Screen
-      back
-      title={l.code}
-      bg={colors.bg}
-      footer={
-        payable ? (
-          <Button title={t('loans.payNow')} onPress={() => router.push({ pathname: '/loans/payment-info', params: { id } })} />
-        ) : undefined
-      }>
-      <View style={styles.tabs}>
-        {(['general', 'schedule'] as const).map((k) => (
-          <Pressable key={k} onPress={() => setTab(k)} style={[styles.tab, tab === k && styles.tabOn]}>
-            <Text style={[styles.tabText, tab === k && styles.tabTextOn]}>{t(`loans.${k}`)}</Text>
-          </Pressable>
-        ))}
-      </View>
+    <Screen back title={l.code} bg={colors.bg} contentStyle={{ padding: 0, paddingBottom: space.lg }}>
+      <StatusRow label={t('loans.status')} status={l.status} statusLabel={t(`status.${l.status}`)} />
+      <UnderlineTabs
+        tabs={[
+          { key: 'general', label: t('loans.general') },
+          { key: 'schedule', label: t('loans.schedule'), dot: !!due },
+        ]}
+        value={tab}
+        onChange={setTab}
+      />
 
       {tab === 'general' ? (
         <>
-          {l.due_soon_notice && (
-            <Notice>
-              <Text style={styles.noticeTitle}>{t('loans.dueSoon')}</Text>
-              <Text style={styles.noticeBody}>{t('loans.dueSoonBody', { date: formatDate(l.due_soon_notice.due_date) })}</Text>
-            </Notice>
-          )}
-          <Card>
-            <View style={styles.row}>
-              <Text style={styles.h}>{t('loans.status')}</Text>
-              <StatusBadge status={l.status} label={t(`status.${l.status}`)} />
+          {due && l.next_due && (
+            <View style={styles.noticeWrap}>
+              <Text style={styles.noticeHeading}>{t('loans.notice')}</Text>
+              <DueNotice state={due} dueDate={l.next_due.due_date} onPay={pay} />
             </View>
-            <Field label={t('loans.remaining')} value={formatVnd(l.remaining_principal)} />
-            {l.next_due && (
-              <Field
-                label={t('loans.nextDue')}
-                value={`${t('loans.period', { n: l.next_due.seq })} · ${formatDate(l.next_due.due_date)} · ${formatVnd(l.next_due.amount)}`}
-              />
-            )}
-          </Card>
-          <Card>
-            <Text style={[styles.h, { marginBottom: space.md }]}>{t('loans.info')}</Text>
-            <Field label={t('contracts.product')} value={l.product_name} />
-            <Field label={t('contracts.amount')} value={formatVnd(l.amount)} />
-            <Field label={t('contracts.term')} value={`${l.term_months} ${t('common.months')}`} />
-            <Field label={t('contracts.payDay')} value={String(l.payment_day)} />
-            <Field label={t('loans.disbursement')} value={`${l.bank_name} – ${l.account_number}`} />
-            <Field label={t('loans.guide')} value={t('loans.disbursementBody')} />
-          </Card>
+          )}
+          <InfoCard title={t('loans.info')}>
+            <InfoField label={t('contracts.code')} value={l.code} />
+            <InfoField label={t('contracts.product')} value={l.product_name} />
+            <InfoField label={t('contracts.amount')} value={formatVnd(l.amount)} />
+            <InfoPair>
+              <InfoField half label={t('contracts.created')} value={formatDate(l.created_at.slice(0, 10))} />
+              <InfoField half label={t('contracts.term')} value={`${l.term_months} ${t('common.month')}`} />
+            </InfoPair>
+            <InfoPair>
+              <InfoField half label={t('loans.remaining')} value={formatVnd(l.remaining_principal)} />
+              <InfoField half label={t('contracts.payDay')} value={String(l.payment_day)} />
+            </InfoPair>
+          </InfoCard>
+          <InfoCard title={t('loans.disbursement')}>
+            <View style={styles.inner}>
+              <Text style={styles.innerText}>{t('loans.disbursementBody')}</Text>
+              {l.status === 'ACTIVE' && (
+                <Pressable onPress={pay} hitSlop={8}>
+                  <Text style={styles.link}>→ {t('loans.guide')}</Text>
+                </Pressable>
+              )}
+            </View>
+          </InfoCard>
         </>
       ) : (
-        <Card>
-          {schedule.isLoading && <ActivityIndicator color={colors.primary} />}
-          {schedule.data?.map((i) => (
-            <View key={i.seq} style={styles.inst}>
-              <View style={{ flex: 1 }}>
-                <Text style={styles.seq}>{t('loans.period', { n: i.seq })}</Text>
-                <Text style={styles.muted}>{formatDate(i.due_date)}</Text>
-                <Text style={styles.muted}>
-                  {t('loans.principal')} {formatVnd(i.principal)} · {t('loans.interest')} {formatVnd(i.interest)}
-                </Text>
+        <View style={{ backgroundColor: colors.white }}>
+          <View style={[styles.tr, styles.th]}>
+            <Text style={[styles.cSeq, styles.thText]}>#</Text>
+            <Text style={[styles.cDate, styles.thText]}>{t('loans.colDue')}</Text>
+            <Text style={[styles.cAmt, styles.thText]}>{t('loans.colAmount')}</Text>
+            <Text style={[styles.cStatus, styles.thText]}>{t('loans.colStatus')}</Text>
+          </View>
+          {schedule.isLoading && <ActivityIndicator color={colors.primary} style={{ margin: space.lg }} />}
+          {rows.map((i) => {
+            const paid = i.status === 'PAID';
+            const muted = paid && { color: colors.textMuted };
+            return (
+              <View key={i.seq} style={styles.tr}>
+                <Text style={[styles.cSeq, styles.td, muted]}>{String(i.seq).padStart(2, '0')}</Text>
+                <Text style={[styles.cDate, styles.td, muted]}>{formatDate(i.due_date)}</Text>
+                <Text style={[styles.cAmt, styles.td, muted]}>{formatVnd(i.amount)}</Text>
+                <View style={styles.cStatus}>
+                  {paid ? (
+                    <Ionicons name="checkmark-circle" size={22} color={colors.success} />
+                  ) : i.status === 'OVERDUE' || i.status === 'DUE_SOON' ? (
+                    <StatusBadge status={i.status} label={t(`status.${i.status}`)} />
+                  ) : null}
+                </View>
               </View>
-              <View style={{ alignItems: 'flex-end', gap: 4 }}>
-                <Text style={styles.amt}>{formatVnd(i.amount)}</Text>
-                {i.status && <StatusBadge status={i.status} label={t(`status.${i.status}`)} />}
-              </View>
-            </View>
-          ))}
-        </Card>
+            );
+          })}
+        </View>
       )}
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  tabs: { flexDirection: 'row', backgroundColor: colors.white, borderRadius: 10, padding: 4, marginBottom: space.md },
-  tab: { flex: 1, paddingVertical: 10, borderRadius: 8, alignItems: 'center' },
-  tabOn: { backgroundColor: colors.primary },
-  tabText: { color: colors.textMuted, fontWeight: '600' },
-  tabTextOn: { color: colors.white },
-  row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: space.md },
-  h: { fontSize: font.body, fontWeight: '700', color: colors.text },
-  noticeTitle: { fontWeight: '700', color: colors.warning, marginBottom: 4 },
-  noticeBody: { color: colors.text, fontSize: font.small },
-  inst: {
-    flexDirection: 'row', paddingVertical: 12, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border,
+  noticeWrap: { backgroundColor: colors.white, padding: space.lg },
+  noticeHeading: { fontSize: font.body, fontWeight: '600', color: colors.text, marginBottom: space.md },
+  inner: { borderWidth: 1, borderColor: colors.border, borderRadius: 10, padding: space.lg, gap: space.sm },
+  innerText: { fontSize: font.body, color: colors.text, lineHeight: 24 },
+  link: { fontSize: font.body, fontWeight: '700', color: colors.text },
+  tr: {
+    flexDirection: 'row', alignItems: 'center', paddingHorizontal: space.lg, minHeight: 58,
+    borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border,
   },
-  seq: { color: colors.text, fontWeight: '600' },
-  muted: { color: colors.textMuted, fontSize: font.tiny, marginTop: 2 },
-  amt: { color: colors.text, fontWeight: '700' },
+  th: { minHeight: 40 },
+  thText: { fontSize: font.tiny, color: colors.text, fontWeight: '500' },
+  td: { fontSize: font.body, color: colors.text },
+  cSeq: { width: 32 },
+  cDate: { flex: 1.1 },
+  cAmt: { flex: 1.2 },
+  cStatus: { flex: 1, alignItems: 'center' },
 });

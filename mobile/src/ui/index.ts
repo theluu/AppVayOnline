@@ -7,3 +7,7 @@ export * from './LanguageSwitch';
 export * from './Logo';
 export * from './typography';
 export * from './PasswordRules';
+export * from './Result';
+export * from './ErrorPage';
+export * from './Detail';
+export * from './TabPage';

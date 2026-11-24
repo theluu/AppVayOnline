@@ -28,3 +28,11 @@ describe('formatDate', () => {
     expect(formatDate('2026-12-20')).toBe('20/12/2026');
   });
 });
+
+describe('formatDateTime', () => {
+  it('renders local "HH:mm - dd/MM/yyyy"', () => {
+    const { formatDateTime } = jest.requireActual('../format');
+    const d = new Date(2021, 6, 15, 9, 24);
+    expect(formatDateTime(d.toISOString())).toBe('09:24 - 15/07/2021');
+  });
+});
