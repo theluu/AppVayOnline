@@ -4,7 +4,7 @@ import { api } from '@/lib/api';
 import { filePart, type Photo } from '@/lib/camera';
 
 import type {
-  Bank, Contract, ContractDetail, LoanDetail, LoanSummary, Notification, PaymentInfo, Product, Quote, Installment,
+  Bank, Contract, LoanDetail, LoanSummary, Notification, PaymentInfo, Product, Quote, Installment,
 } from './types';
 
 export type QuoteInput = { product_id: string; amount: number; term_months: number; payment_day: number };
@@ -27,29 +27,6 @@ export async function uploadFile(p: Photo): Promise<string> {
 }
 
 export const applyLoan = (a: ApplicationInput) => api.post<Contract>('/loan-applications', a).then((r) => r.data);
-
-// Contracts
-export type ContractList = { items: Contract[]; counts: Record<string, number> };
-export const useContracts = (status?: string) =>
-  useQuery({
-    queryKey: ['contracts', status ?? 'ALL'],
-    queryFn: () => get<ContractList>(status ? `/contracts?status=${status}` : '/contracts'),
-  });
-export const useContract = (id: string) =>
-  useQuery({ queryKey: ['contract', id], queryFn: () => get<ContractDetail>(`/contracts/${id}`) });
-
-export const contractApi = {
-  signStart: (id: string, signature_png_b64: string, face_png_b64: string) =>
-    api
-      .post<{ method: 'SMS' | 'SMART_OTP'; challenge_id: string | null }>(`/contracts/${id}/sign/start`, {
-        signature_png_b64, face_png_b64,
-      })
-      .then((r) => r.data),
-  signConfirm: (id: string, otp: string, challenge_id: string | null) =>
-    api.post<ContractDetail>(`/contracts/${id}/sign/confirm`, { otp, challenge_id }).then((r) => r.data),
-  cancel: (id: string) => api.post<ContractDetail>(`/contracts/${id}/cancel`).then((r) => r.data),
-  document: (id: string) => api.get<string>(`/contracts/${id}/document`, { responseType: 'text' }).then((r) => r.data),
-};
 
 // Loans tracking
 export const useLoans = () => useQuery({ queryKey: ['loans'], queryFn: () => get<LoanSummary[]>('/loans') });

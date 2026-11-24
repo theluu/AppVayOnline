@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { useContracts } from '@/features/loans/api';
+import { useContracts } from '@/features/contracts/api';
 import { useAuth } from '@/stores/auth';
 import { colors, font, radius, space } from '@/theme';
 import { ListItem, SectionTitle } from '@/ui';
