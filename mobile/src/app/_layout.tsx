@@ -63,6 +63,7 @@ export default function RootLayout() {
             <Stack.Screen name="profile" />
           </Stack.Protected>
           <Stack.Screen name="error" options={{ presentation: 'modal' }} />
+          <Stack.Screen name="terms" />
         </Stack>
       </QueryClientProvider>
     </SafeAreaProvider>

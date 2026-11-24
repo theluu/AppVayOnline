@@ -8,6 +8,7 @@ import { showError } from '@/lib/errors';
 import { isEmail, isPhone } from '@/lib/validators';
 import { space } from '@/theme';
 import { BackButton, Button, Checkbox, H1, LanguageSwitch, Logo, Muted, Screen, TextField } from '@/ui';
+import { Text } from '@/ui/typography';
 
 export default function Signup() {
   const { t } = useTranslation();
@@ -36,7 +37,10 @@ export default function Signup() {
       footer={
         <>
           <Checkbox checked={agree} onChange={setAgree}>
-            {t('common.agree')} {t('common.terms')}
+            {t('common.agree')}{' '}
+            <Text style={{ textDecorationLine: 'underline', fontWeight: '500' }} onPress={() => router.push('/terms')}>
+              {t('common.terms')}
+            </Text>
           </Checkbox>
           <Button title={t('common.continue')} disabled={!valid} loading={loading} onPress={submit} />
         </>

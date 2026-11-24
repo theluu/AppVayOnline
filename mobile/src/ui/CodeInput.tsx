@@ -12,13 +12,15 @@ type Props = {
   autoFocus?: boolean;
   error?: boolean;
   testID?: string;
+  /** Centre the cells (PIN screens). */
+  center?: boolean;
 };
 
 /** Ô nhập OTP / PIN gồm `length` ô số. */
-export function CodeInput({ value, onChange, length = 6, secure, autoFocus = true, error, testID }: Props) {
+export function CodeInput({ value, onChange, length = 6, secure, autoFocus = true, error, testID, center }: Props) {
   const ref = useRef<ComponentRef<typeof TextInput>>(null);
   return (
-    <Pressable onPress={() => ref.current?.focus()} style={styles.row}>
+    <Pressable onPress={() => ref.current?.focus()} style={[styles.row, center && { justifyContent: 'center' }]}>
       {Array.from({ length }).map((_, i) => {
         const ch = value[i];
         const active = i === value.length;
