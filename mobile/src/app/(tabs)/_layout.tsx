@@ -3,7 +3,7 @@ import { Tabs } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import type { ColorValue } from 'react-native';
 
-import { useUnreadCount } from '@/features/loans/api';
+import { useUnreadCount } from '@/features/notifications/api';
 import { colors } from '@/theme';
 
 type IconName = keyof typeof Ionicons.glyphMap;

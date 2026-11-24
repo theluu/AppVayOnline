@@ -1,10 +1,10 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 
 import { api } from '@/lib/api';
 import { filePart, type Photo } from '@/lib/camera';
 
 import type {
-  Bank, Contract, LoanDetail, LoanSummary, Notification, PaymentInfo, Product, Quote, Installment,
+  Bank, Contract, LoanDetail, LoanSummary, PaymentInfo, Product, Quote, Installment,
 } from './types';
 
 export type QuoteInput = { product_id: string; amount: number; term_months: number; payment_day: number };
@@ -35,22 +35,3 @@ export const useSchedule = (id: string) =>
   useQuery({ queryKey: ['loan', id, 'schedule'], queryFn: () => get<Installment[]>(`/loans/${id}/schedule`) });
 export const usePaymentInfo = (id: string) =>
   useQuery({ queryKey: ['loan', id, 'payment'], queryFn: () => get<PaymentInfo>(`/loans/${id}/payment-info`) });
-
-// Notifications
-export type NotificationPage = { items: Notification[]; page: number; has_more: boolean };
-export const useNotifications = () =>
-  useQuery({ queryKey: ['notifications'], queryFn: () => get<NotificationPage>('/notifications?page=1') });
-export const useUnreadCount = () =>
-  useQuery({
-    queryKey: ['notifications', 'unread'],
-    queryFn: () => get<{ count: number }>('/notifications/unread-count').then((r) => r.count),
-    refetchInterval: 60_000,
-  });
-
-export function useMarkRead() {
-  const qc = useQueryClient();
-  return useMutation({
-    mutationFn: (id?: string) => api.post(id ? `/notifications/${id}/read` : '/notifications/read-all'),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['notifications'] }),
-  });
-}

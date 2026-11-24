@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { useMarkRead, useNotifications } from '@/features/loans/api';
+import { useMarkRead, useNotifications } from '@/features/notifications/api';
 import type { Notification } from '@/features/loans/types';
 import { formatDate } from '@/lib/format';
 import { colors, font, radius, space } from '@/theme';
