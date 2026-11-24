@@ -1,7 +1,8 @@
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, Pressable, Text } from 'react-native';
+import { Alert, Pressable } from 'react-native';
+import { Text } from '@/ui/typography';
 
 import { authApi } from '@/features/auth/api';
 import { useCountdown } from '@/features/auth/useCountdown';

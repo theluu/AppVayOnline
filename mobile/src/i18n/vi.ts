@@ -1,7 +1,7 @@
 const vi = {
   common: {
     continue: 'Tiếp tục', confirm: 'Xác nhận', cancel: 'Huỷ', back: 'Quay lại', done: 'Hoàn tất', retry: 'Thử lại',
-    skip: 'Bỏ qua', save: 'Lưu', close: 'Đóng', home: 'Về trang chủ', loading: 'Đang tải...', terms: 'Điều khoản và điều kiện',
+    skip: 'Bỏ qua', join: 'Tham gia ngay', save: 'Lưu', close: 'Đóng', home: 'Về trang chủ', loading: 'Đang tải...', terms: 'Điều khoản và điều kiện',
     agree: 'Tôi đồng ý với', errorTitle: 'Đã có lỗi xảy ra', months: 'tháng', month: 'Tháng', year: 'Năm',
     empty: 'Chưa có dữ liệu', resendIn: 'Gửi lại mã sau {{s}}s', resend: 'Gửi lại mã',
   },
@@ -12,7 +12,7 @@ const vi = {
   onboarding: {
     s1Title: 'Dễ dàng', s1Body: 'Đăng ký khoản vay chỉ với vài bước ngay trên điện thoại, không cần giấy tờ phức tạp.',
     s2Title: 'An toàn', s2Body: 'Xác thực eKYC, ký hợp đồng điện tử và bảo mật nhiều lớp với PIN, Smart OTP.',
-    s3Title: 'Nhanh chóng', s3Body: 'Theo dõi khoản vay, lịch thanh toán và nhận thông báo nhắc hạn mọi lúc.',
+    s3Title: 'Hiệu quả', s3Body: 'Theo dõi khoản vay, lịch thanh toán và nhận thông báo nhắc hạn mọi lúc.',
   },
   prelogin: {
     title: 'Chào mừng bạn đến với SnF', subtitle: 'Đăng ký ngay để được trải nghiệm những tiện ích tại SnF',
@@ -22,14 +22,17 @@ const vi = {
     title: 'Đăng ký', subtitle: 'Đăng ký để sử dụng dịch vụ của ứng dụng SnF', phone: 'Số điện thoại', email: 'Email',
     phoneInvalid: 'Số điện thoại không hợp lệ', emailInvalid: 'Email không hợp lệ',
   },
-  otp: { title: 'Nhập mã OTP', subtitle: 'Mã xác thực đã được gửi qua Zalo tới số {{phone}}', devHint: 'Môi trường thử nghiệm: OTP là 123456' },
+  otp: { header: 'Xác thực OTP', enter: 'Nhập mã OTP', validFor: 'Mã có hiệu lực trong:', verify: 'Xác thực', title: 'Nhập mã OTP', subtitle: 'Mã xác thực đã được gửi qua Zalo tới số {{phone}}', devHint: 'Môi trường thử nghiệm: OTP là 123456' },
   password: {
+    header: 'Thiết lập mật khẩu', setup: 'Thiết lập mật khẩu của bạn', setupNew: 'Thiết lập mật khẩu mới của bạn',
+    ruleLength: 'Mật khẩu có 8 ký tự trở lên', ruleLetter: 'Có tối thiểu 1 chữ cái (a, B, c,...)', ruleDigit: 'Có tối thiểu 1 chữ số (0,1,2,...)',
     title: 'Tạo mật khẩu', subtitle: 'Mật khẩu tối thiểu 8 ký tự, bao gồm chữ và số', password: 'Mật khẩu',
     confirm: 'Nhập lại mật khẩu', weak: 'Mật khẩu tối thiểu 8 ký tự, gồm chữ và số', mismatch: 'Mật khẩu nhập lại không khớp',
   },
   login: {
     title: 'Đăng nhập', subtitle: 'Đăng nhập để sử dụng dịch vụ của SnF', forgot: 'Quên mật khẩu?',
-    noAccount: 'Bạn chưa có tài khoản?', signup: 'Đăng ký', hello: 'Xin chào,', otherAccount: 'Đăng nhập tài khoản khác',
+    noAccount: 'Bạn chưa có tài khoản?', signup: 'Đăng ký ngay', hello: 'Xin chào,', otherAccount: 'Đổi tài khoản',
+    hotline: 'Hotline', loginFirst: 'Vui lòng đăng nhập để xem thông báo',
     biometric: 'Đăng nhập bằng sinh trắc học', biometricPrompt: 'Xác thực để đăng nhập SnF',
   },
   forgot: {

@@ -2,7 +2,7 @@ import type { Dict } from './vi';
 
 const en: Dict = {
   common: {
-    continue: 'Continue', confirm: 'Confirm', cancel: 'Cancel', back: 'Back', done: 'Done', retry: 'Retry', skip: 'Skip',
+    continue: 'Continue', confirm: 'Confirm', cancel: 'Cancel', back: 'Back', done: 'Done', retry: 'Retry', skip: 'Skip', join: 'Join now',
     save: 'Save', close: 'Close', home: 'Back to home', loading: 'Loading...', terms: 'Terms and conditions',
     agree: 'I agree to the', errorTitle: 'Something went wrong', months: 'months', month: 'Month', year: 'Year',
     empty: 'No data yet', resendIn: 'Resend code in {{s}}s', resend: 'Resend code',
@@ -14,7 +14,7 @@ const en: Dict = {
   onboarding: {
     s1Title: 'Easy', s1Body: 'Apply for a loan in a few steps right on your phone, no complicated paperwork.',
     s2Title: 'Secure', s2Body: 'eKYC verification, e-contract signing and layered security with PIN and Smart OTP.',
-    s3Title: 'Fast', s3Body: 'Track your loans, repayment schedule and get due-date reminders anytime.',
+    s3Title: 'Effective', s3Body: 'Track your loans, repayment schedule and get due-date reminders anytime.',
   },
   prelogin: {
     title: 'Welcome to SnF', subtitle: 'Sign up now to enjoy SnF services', signup: 'Sign up now',
@@ -24,14 +24,17 @@ const en: Dict = {
     title: 'Sign up', subtitle: 'Create an account to use SnF services', phone: 'Phone number', email: 'Email',
     phoneInvalid: 'Invalid phone number', emailInvalid: 'Invalid email',
   },
-  otp: { title: 'Enter OTP', subtitle: 'A verification code was sent via Zalo to {{phone}}', devHint: 'Test environment: OTP is 123456' },
+  otp: { header: 'OTP verification', enter: 'Enter OTP', validFor: 'Code valid for:', verify: 'Verify', title: 'Enter OTP', subtitle: 'A verification code was sent via Zalo to {{phone}}', devHint: 'Test environment: OTP is 123456' },
   password: {
+    header: 'Set password', setup: 'Set up your password', setupNew: 'Set up your new password',
+    ruleLength: 'At least 8 characters', ruleLetter: 'At least 1 letter (a, B, c,...)', ruleDigit: 'At least 1 digit (0,1,2,...)',
     title: 'Create password', subtitle: 'At least 8 characters, including letters and numbers', password: 'Password',
     confirm: 'Confirm password', weak: 'At least 8 characters, including letters and numbers', mismatch: 'Passwords do not match',
   },
   login: {
     title: 'Log in', subtitle: 'Log in to use SnF services', forgot: 'Forgot password?', noAccount: "Don't have an account?",
-    signup: 'Sign up', hello: 'Hello,', otherAccount: 'Log in with another account', biometric: 'Log in with biometrics',
+    signup: 'Sign up now', hello: 'Hello,', otherAccount: 'Switch account', biometric: 'Log in with biometrics',
+    hotline: 'Hotline', loginFirst: 'Please log in to see notifications',
     biometricPrompt: 'Authenticate to log in to SnF',
   },
   forgot: {

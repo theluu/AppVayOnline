@@ -2,7 +2,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '@/ui/typography';
 
 import { applyLoan, uploadFile, useBanks } from '@/features/loans/api';
 import { BankPicker } from '@/features/loans/BankPicker';

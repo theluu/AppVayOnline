@@ -2,7 +2,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Text } from 'react-native';
+import { Text } from '@/ui/typography';
 
 import { contractApi } from '@/features/contracts/api';
 import { useSigning } from '@/features/contracts/signing';

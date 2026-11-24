@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Text } from 'react-native';
+import { Text } from '@/ui/typography';
 
 import { errorMessage } from '@/lib/errors';
 import { colors, space } from '@/theme';

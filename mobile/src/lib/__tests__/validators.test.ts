@@ -34,3 +34,15 @@ it('termToMonths', () => {
   expect(termToMonths(6, 'month')).toBe(6);
   expect(termToMonths(6, 'year')).toBe(72);
 });
+
+describe('passwordRules', () => {
+  it('reports each rule separately and agrees with isStrongPassword', () => {
+    const { passwordRules, isStrongPassword } = jest.requireActual('../validators');
+    expect(passwordRules('abc')).toEqual({ length: false, letter: true, digit: false });
+    expect(passwordRules('12345678')).toEqual({ length: true, letter: false, digit: true });
+    for (const p of ['abc', '12345678', 'Snf12345', 'abcdefgh1']) {
+      const r = passwordRules(p);
+      expect(r.length && r.letter && r.digit).toBe(isStrongPassword(p));
+    }
+  });
+});

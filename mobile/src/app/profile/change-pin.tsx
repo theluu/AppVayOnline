@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { Alert, Pressable, Text } from 'react-native';
+import { Alert, Pressable } from 'react-native';
+import { Text } from '@/ui/typography';
 
 import { profileApi } from '@/features/profile/api';
 import { PinFlow } from '@/features/profile/PinFlow';

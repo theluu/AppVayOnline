@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { Text } from 'react-native';
+import { Text } from '@/ui/typography';
 
 import { colors } from '@/theme';
 import { Button, H1, Illustration, Muted, Screen } from '@/ui';
@@ -18,7 +18,7 @@ export default function PreLogin() {
       }>
       <H1>{t('prelogin.title')}</H1>
       <Muted>{t('prelogin.subtitle')}</Muted>
-      <Illustration icon="key-outline" />
+      <Illustration image="prelogin" height={280} />
     </Screen>
   );
 }

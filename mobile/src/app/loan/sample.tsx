@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { Text } from 'react-native';
+import { Text } from '@/ui/typography';
 
 import { colors } from '@/theme';
 import { Screen } from '@/ui';

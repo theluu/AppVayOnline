@@ -1,5 +1,6 @@
 import { type ComponentRef, useRef } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Text, TextInput } from './typography';
 
 import { colors, radius } from '@/theme';
 
@@ -21,8 +22,9 @@ export function CodeInput({ value, onChange, length = 6, secure, autoFocus = tru
       {Array.from({ length }).map((_, i) => {
         const ch = value[i];
         const active = i === value.length;
+        const complete = value.length === length;
         return (
-          <View key={i} style={[styles.cell, active && styles.active, error && styles.error]}>
+          <View key={i} style={[styles.cell, active && styles.active, complete && styles.complete, error && styles.error]}>
             {secure ? (
               ch ? <View style={styles.dot} /> : null
             ) : (
@@ -48,21 +50,22 @@ export function CodeInput({ value, onChange, length = 6, secure, autoFocus = tru
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', justifyContent: 'space-between', gap: 8 },
+  row: { flexDirection: 'row', justifyContent: 'flex-start', gap: 8 },
   cell: {
     flex: 1,
-    aspectRatio: 0.9,
-    maxWidth: 52,
+    aspectRatio: 1,
+    maxWidth: 46,
     borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: radius.md,
+    borderRadius: radius.sm + 2,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.white,
+    backgroundColor: colors.bg,
   },
-  active: { borderColor: colors.primary },
+  active: { borderColor: colors.success, backgroundColor: colors.white },
+  complete: { borderColor: colors.success, backgroundColor: colors.successSoft },
   error: { borderColor: colors.primary, backgroundColor: colors.primarySoft },
-  text: { fontSize: 22, fontWeight: '600', color: colors.text },
+  text: { fontSize: 22, fontWeight: '500', color: colors.text },
   dot: { width: 12, height: 12, borderRadius: 6, backgroundColor: colors.text },
   hidden: { position: 'absolute', opacity: 0, width: 1, height: 1 },
 });

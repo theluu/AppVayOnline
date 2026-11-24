@@ -2,7 +2,8 @@ import { Ionicons } from '@expo/vector-icons';
 import * as Clipboard from 'expo-clipboard';
 import { useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Alert, Platform, Pressable, StyleSheet, Text, ToastAndroid, View } from 'react-native';
+import { ActivityIndicator, Alert, Platform, Pressable, StyleSheet, ToastAndroid, View } from 'react-native';
+import { Text } from '@/ui/typography';
 
 import { usePaymentInfo } from '@/features/loans/api';
 import { formatDate, formatVnd } from '@/lib/format';

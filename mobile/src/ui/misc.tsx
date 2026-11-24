@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, View, type ViewStyle } from 'react-native';
+import { Image, type ImageSourcePropType, Pressable, StyleSheet, View, type ViewStyle } from 'react-native';
+import { Text } from './typography';
 
 import { colors, font, radius, space } from '@/theme';
 
@@ -98,12 +99,28 @@ export function ListItem({
   );
 }
 
-export function Illustration({ icon }: { icon: keyof typeof Ionicons.glyphMap }) {
-  // Placeholder cho hình minh hoạ trong Figma – thay bằng asset thật khi export từ Figma.
+export const ILLUSTRATIONS = {
+  onboarding1: require('../../assets/images/design/onboarding-1.png'),
+  onboarding2: require('../../assets/images/design/onboarding-2.png'),
+  onboarding3: require('../../assets/images/design/onboarding-3.png'),
+  prelogin: require('../../assets/images/design/prelogin.png'),
+} satisfies Record<string, ImageSourcePropType>;
+
+/** Design illustration if `image` is given, otherwise an icon placeholder. */
+export function Illustration({
+  icon, image, height = 240,
+}: { icon?: keyof typeof Ionicons.glyphMap; image?: keyof typeof ILLUSTRATIONS; height?: number }) {
+  if (image) {
+    return (
+      <View style={styles.illu}>
+        <Image source={ILLUSTRATIONS[image]} style={{ width: '100%', height }} resizeMode="contain" />
+      </View>
+    );
+  }
   return (
     <View style={styles.illu}>
       <View style={styles.illuInner}>
-        <Ionicons name={icon} size={72} color={colors.primary} />
+        <Ionicons name={icon ?? 'image-outline'} size={72} color={colors.primary} />
       </View>
     </View>
   );
@@ -118,8 +135,8 @@ export function Notice({ children, tone = 'warning' }: { children: ReactNode; to
 
 const styles = StyleSheet.create({
   card: { backgroundColor: colors.card, borderRadius: radius.lg, padding: space.lg, marginBottom: space.md },
-  h1: { fontSize: font.h1, fontWeight: '700', color: colors.text, marginBottom: space.sm },
-  muted: { fontSize: font.small, color: colors.textMuted, lineHeight: 20 },
+  h1: { fontSize: font.h1, fontWeight: '600', color: colors.text, marginBottom: space.sm, lineHeight: 38 },
+  muted: { fontSize: 15, color: colors.textMuted, lineHeight: 22 },
   section: { fontSize: font.tiny, fontWeight: '700', color: colors.text, marginTop: space.lg, marginBottom: space.sm, letterSpacing: 0.5 },
   fieldLabel: { fontSize: font.tiny, color: colors.textMuted, marginBottom: 2 },
   fieldValue: { fontSize: font.body, color: colors.text },

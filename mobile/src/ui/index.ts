@@ -5,3 +5,5 @@ export * from './TextField';
 export * from './misc';
 export * from './LanguageSwitch';
 export * from './Logo';
+export * from './typography';
+export * from './PasswordRules';

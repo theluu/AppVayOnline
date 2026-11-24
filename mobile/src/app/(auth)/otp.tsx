@@ -1,13 +1,14 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, Text } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { authApi } from '@/features/auth/api';
 import { useCountdown } from '@/features/auth/useCountdown';
 import { errorMessage } from '@/lib/errors';
-import { colors, space } from '@/theme';
-import { CodeInput, H1, Muted, Screen } from '@/ui';
+import { colors, font, space } from '@/theme';
+import { Button, CodeInput, Muted, Screen } from '@/ui';
+import { Text } from '@/ui/typography';
 
 export default function Otp() {
   const { t } = useTranslation();
@@ -15,18 +16,21 @@ export default function Otp() {
   const [challengeId, setChallengeId] = useState(p.challengeId);
   const [code, setCode] = useState('');
   const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
   const { left, restart } = useCountdown(60);
 
-  useEffect(() => {
-    if (code.length !== 6) return;
-    authApi
-      .verifyOtp(challengeId, code)
-      .then((token) => router.replace({ pathname: '/set-password', params: { token, flow: p.flow } }))
-      .catch((e) => {
-        setError(errorMessage(e));
-        setCode('');
-      });
-  }, [code, challengeId, p.flow]);
+  const verify = async () => {
+    setLoading(true);
+    try {
+      const token = await authApi.verifyOtp(challengeId, code);
+      router.replace({ pathname: '/set-password', params: { token, flow: p.flow } });
+    } catch (e) {
+      setError(errorMessage(e));
+      setCode('');
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const resend = async () => {
     try {
@@ -40,17 +44,34 @@ export default function Otp() {
   };
 
   return (
-    <Screen back title="">
-      <H1>{t('otp.title')}</H1>
-      <Muted style={{ marginBottom: space.xl }}>{t('otp.subtitle', { phone: p.phone })}</Muted>
+    <Screen
+      back
+      title={t('otp.header')}
+      footer={
+        <>
+          <View style={styles.timerRow}>
+            <Text style={styles.timer}>
+              {t('otp.validFor')} <Text style={{ color: colors.primary }}>{left}s</Text>
+            </Text>
+            <Pressable disabled={left > 0} onPress={resend}>
+              <Text style={[styles.resend, left > 0 && { color: colors.textMuted }]}>{t('common.resend')}</Text>
+            </Pressable>
+          </View>
+          <Button title={t('otp.verify')} disabled={code.length !== 6} loading={loading} onPress={verify} />
+        </>
+      }>
+      <Muted style={{ marginBottom: space.lg }}>{t('otp.subtitle', { phone: p.phone })}</Muted>
+      <Text style={styles.label}>{t('otp.enter')}</Text>
       <CodeInput value={code} onChange={(v) => { setError(null); setCode(v); }} error={!!error} testID="otp" />
       {!!error && <Text style={{ color: colors.primary, marginTop: space.md }}>{error}</Text>}
-      <Pressable disabled={left > 0} onPress={resend} style={{ marginTop: space.xl, alignSelf: 'center' }}>
-        <Text style={{ color: left > 0 ? colors.textMuted : colors.primary, fontWeight: '600' }}>
-          {left > 0 ? t('common.resendIn', { s: left }) : t('common.resend')}
-        </Text>
-      </Pressable>
-      {__DEV__ && <Muted style={{ textAlign: 'center', marginTop: space.lg }}>{t('otp.devHint')}</Muted>}
+      {__DEV__ && <Muted style={{ marginTop: space.lg }}>{t('otp.devHint')}</Muted>}
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  label: { fontSize: font.tiny, fontWeight: '500', color: colors.text, marginBottom: space.sm },
+  timerRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: space.md },
+  timer: { fontSize: 15, color: colors.text },
+  resend: { fontSize: 15, fontWeight: '700', color: colors.text, textDecorationLine: 'underline' },
+});
