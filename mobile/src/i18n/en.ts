@@ -62,7 +62,8 @@ const en: Dict = {
   loan: {
     title: 'Apply for a loan', step1: '1. Loan information', step2: '2. Complete application', chooseType: 'Choose a loan type',
     type: 'Loan type', amount: 'Loan amount (minimum {{min}})', term: 'Loan term', payDay: 'Monthly payment day',
-    payDayNote: 'You will pay on day {{day}} of each month starting {{date}}', calc: 'Calculate monthly installment',
+    payDayNote: 'You will pay on day {{day}} of each month starting {{date}}',
+    dob: 'Date of birth', calc: 'Calculate monthly installment',
     sample: 'View sample contract', staff: 'Advisor code', optional: '(optional)', monthly: 'Monthly payment (estimate)',
     total: 'Total payment', interest: 'Total interest', rate: 'Interest rate', perMonth: '/month',
     ownAccount: 'Please make sure you use a bank account in your own name', bank: 'Beneficiary bank', chooseBank: 'Choose bank',

@@ -61,6 +61,7 @@ const vi = {
     title: 'Đăng ký khoản vay', step1: '1. Điền thông tin khoản vay', step2: '2. Hoàn thành hồ sơ vay',
     chooseType: 'Lựa chọn loại hình khoản vay', type: 'Chọn loại hình khoản vay', amount: 'Nhập số tiền vay (tối thiểu {{min}})',
     term: 'Nhập thời hạn vay', payDay: 'Chọn ngày thanh toán hàng tháng', payDayNote: 'Bạn sẽ thanh toán vào ngày {{day}} hàng tháng bắt đầu từ {{date}}',
+    dob: 'Ngày sinh',
     calc: 'Tính khoản tiền trả góp hàng tháng', sample: 'Xem hợp đồng mẫu', staff: 'Mã chuyên viên chăm sóc', optional: '(không bắt buộc)',
     monthly: 'Trả hàng tháng (dự kiến)', total: 'Tổng tiền phải trả', interest: 'Tổng lãi', rate: 'Lãi suất', perMonth: '/tháng',
     ownAccount: 'Hãy đảm bảo rằng bạn đang sử dụng tài khoản ngân hàng chính chủ', bank: 'Ngân hàng thụ hưởng',
