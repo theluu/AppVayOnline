@@ -1,7 +1,9 @@
+import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Modal, Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '@/ui/typography';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { profileApi } from '@/features/profile/api';
@@ -10,7 +12,7 @@ import { KEYS, secure } from '@/lib/storage';
 import { generateTotp } from '@/lib/totp';
 import { useAuth } from '@/stores/auth';
 import { colors, font, radius, space } from '@/theme';
-import { Button, CodeInput, H1, Illustration, Muted, Screen } from '@/ui';
+import { BackButton, Button, Checkbox, CodeInput, H1, Muted, Screen } from '@/ui';
 
 function CurrentCode({ secret }: { secret: string }) {
   const [now, setNow] = useState(() => Date.now());
@@ -34,6 +36,7 @@ export default function SmartOtp() {
   const [asking, setAsking] = useState<'on' | 'off' | null>(null);
   const [pin, setPin] = useState('');
   const [error, setError] = useState<string | null>(null);
+  const [agree, setAgree] = useState(false);
 
   useEffect(() => {
     void secure.get(KEYS.smartOtpSecret).then(setSecret);
@@ -60,30 +63,7 @@ export default function SmartOtp() {
     setAsking(mode);
   };
 
-  return (
-    <Screen
-      back
-      title={t('profile.smartOtp')}
-      footer={
-        secret ? (
-          <Button title={t('profile.smartOtpOff')} variant="outline" onPress={() => start('off')} />
-        ) : (
-          <Button title={hasPin ? t('common.confirm') : t('profile.needPin')} onPress={() => start('on')} />
-        )
-      }>
-      {secret ? (
-        <>
-          <H1>{t('profile.smartOtpActive')}</H1>
-          <Muted>{t('profile.currentCode')}</Muted>
-          <CurrentCode secret={secret} />
-        </>
-      ) : (
-        <>
-          <Illustration icon="shield-checkmark-outline" />
-          <H1>{t('profile.smartOtpTitle')}</H1>
-          <Muted>{t('profile.smartOtpBody')}</Muted>
-        </>
-      )}
+  const pinModal = (
       <Modal visible={!!asking} animationType="slide" onRequestClose={() => setAsking(null)}>
         <SafeAreaView style={{ flex: 1, padding: space.lg, backgroundColor: colors.white }}>
           <Pressable onPress={() => setAsking(null)} style={{ alignSelf: 'flex-end', marginBottom: space.lg }}>
@@ -94,6 +74,42 @@ export default function SmartOtp() {
           {!!error && <Text style={{ color: colors.primary, marginTop: space.md }}>{error}</Text>}
         </SafeAreaView>
       </Modal>
+  );
+
+  if (!secret) {
+    return (
+      <SafeAreaView style={styles.guide}>
+        <View pointerEvents="none" style={[styles.deco, { left: -60, top: 40, width: 180, height: 420 }]} />
+        <View pointerEvents="none" style={[styles.deco, { right: -40, top: -60, width: 220, height: 150 }]} />
+        <View pointerEvents="none" style={[styles.deco, { right: -80, top: 320, width: 200, height: 460 }]} />
+        <View style={{ alignItems: 'flex-end' }}>
+          <BackButton icon="close" />
+        </View>
+        <View style={styles.guideBody}>
+          <Text style={styles.guideTitle}>{t('profile.smartOtpTitle')}</Text>
+          <View style={styles.tile}>
+            <Ionicons name="lock-open" size={84} color="#F06C62" />
+          </View>
+          <Text style={styles.guideText}>{t('profile.smartOtpBody')}</Text>
+        </View>
+        <Checkbox checked={agree} onChange={setAgree}>
+          {t('common.agree')} <Text style={{ textDecorationLine: 'underline', fontWeight: '500' }}>{t('profile.smartOtpTerms')}</Text>
+        </Checkbox>
+        <Button title={hasPin ? t('common.continue') : t('profile.needPin')} disabled={!agree} onPress={() => start('on')} />
+        {pinModal}
+      </SafeAreaView>
+    );
+  }
+
+  return (
+    <Screen
+      back
+      title={t('profile.smartOtp')}
+      footer={<Button title={t('profile.smartOtpOff')} variant="outline" onPress={() => start('off')} />}>
+      <H1>{t('profile.smartOtpActive')}</H1>
+      <Muted>{t('profile.currentCode')}</Muted>
+      <CurrentCode secret={secret} />
+      {pinModal}
     </Screen>
   );
 }
@@ -104,4 +120,13 @@ const styles = StyleSheet.create({
   },
   code: { fontSize: 40, fontWeight: '800', letterSpacing: 8, color: colors.primary },
   left: { marginTop: space.sm, color: colors.textMuted, fontSize: font.small },
+  guide: { flex: 1, backgroundColor: colors.white, padding: space.lg, overflow: 'hidden' },
+  deco: { position: 'absolute', backgroundColor: '#F7F8FC', borderRadius: 48 },
+  guideBody: { flex: 1, alignItems: 'center', paddingTop: space.lg },
+  guideTitle: { fontSize: 22, lineHeight: 32, fontWeight: '600', color: colors.text, textAlign: 'center' },
+  tile: {
+    width: 156, height: 156, borderRadius: 40, backgroundColor: '#FBD3CF', alignItems: 'center', justifyContent: 'center',
+    marginVertical: 44,
+  },
+  guideText: { fontSize: 15, lineHeight: 24, color: colors.textMuted, textAlign: 'center', paddingHorizontal: space.sm },
 });

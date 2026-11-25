@@ -6,7 +6,7 @@ import { authApi, signIn } from '@/features/auth/api';
 import { showError } from '@/lib/errors';
 import { isStrongPassword } from '@/lib/validators';
 import { space } from '@/theme';
-import { Button, H1, Muted, Screen, TextField } from '@/ui';
+import { Button, Muted, PasswordRules, Screen, TextField } from '@/ui';
 
 export default function SetPassword() {
   const { t } = useTranslation();
@@ -14,7 +14,6 @@ export default function SetPassword() {
   const [pw, setPw] = useState('');
   const [pw2, setPw2] = useState('');
   const [loading, setLoading] = useState(false);
-  const weak = pw.length > 0 && !isStrongPassword(pw);
   const mismatch = pw2.length > 0 && pw !== pw2;
 
   const submit = async () => {
@@ -37,14 +36,14 @@ export default function SetPassword() {
   return (
     <Screen
       back
-      title=""
+      title={t('password.header')}
       footer={<Button title={t('common.continue')} disabled={!isStrongPassword(pw) || pw !== pw2} loading={loading} onPress={submit} />}>
-      <H1>{flow === 'signup' ? t('password.title') : t('forgot.newTitle')}</H1>
-      <Muted style={{ marginBottom: space.xl }}>{t('password.subtitle')}</Muted>
+      <Muted style={{ marginBottom: space.lg }}>{flow === 'signup' ? t('password.setup') : t('password.setupNew')}</Muted>
       <TextField label={t('password.password')} icon="lock-closed-outline" secure value={pw} onChangeText={setPw}
-        error={weak ? t('password.weak') : null} />
+        valid={isStrongPassword(pw)} />
+      <PasswordRules value={pw} />
       <TextField label={t('password.confirm')} icon="lock-closed-outline" secure value={pw2} onChangeText={setPw2}
-        error={mismatch ? t('password.mismatch') : null} />
+        valid={!!pw2 && pw === pw2} error={mismatch ? t('password.mismatch') : null} />
     </Screen>
   );
 }

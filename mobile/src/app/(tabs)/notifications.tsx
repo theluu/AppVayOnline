@@ -1,13 +1,24 @@
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Pressable, RefreshControl, SectionList, StyleSheet, View } from 'react-native';
 
-import { useMarkRead, useNotifications } from '@/features/notifications/api';
 import type { Notification } from '@/features/loans/types';
-import { formatDate } from '@/lib/format';
+import { useMarkRead, useNotifications } from '@/features/notifications/api';
+import { formatDate, formatDateTime } from '@/lib/format';
 import { colors, font, radius, space } from '@/theme';
-import { Muted } from '@/ui';
+import { Muted, NoticeBox, type NoticeTone, TabPage } from '@/ui';
+import { Text } from '@/ui/typography';
+
+/** Card colour per notification, as in the design's notification samples. */
+function toneOf(n: Notification): NoticeTone | null {
+  if (n.type === 'DUE_SOON') return 'info';
+  if (n.type === 'CONTRACT_STATUS') {
+    if (n.data.status === 'CANCELLED') return 'neutral';
+    if (n.data.status === 'SETTLED' || n.data.status === 'ACTIVE') return 'success';
+    return 'warning';
+  }
+  return null; // plain white card
+}
 
 export default function Notifications() {
   const { t } = useTranslation();
@@ -23,44 +34,65 @@ export default function Notifications() {
     else router.push({ pathname: '/contracts/[id]', params: { id } });
   };
 
+  // "Thông báo mới" for unread, then read ones grouped by day.
+  const unread = items.filter((n) => !n.read_at);
+  const byDay = new Map<string, Notification[]>();
+  for (const n of items.filter((x) => x.read_at)) {
+    const day = formatDate(n.created_at.slice(0, 10));
+    byDay.set(day, [...(byDay.get(day) ?? []), n]);
+  }
+  const sections = [
+    ...(unread.length ? [{ title: t('notifications.new'), data: unread }] : []),
+    ...[...byDay.entries()].map(([title, data]) => ({ title, data })),
+  ];
+
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }} edges={['top']}>
-      <View style={styles.header}>
-        <Text style={styles.title}>{t('notifications.title')}</Text>
-        <Pressable onPress={() => mark.mutate(undefined)} disabled={!items.some((n) => !n.read_at)}>
-          <Text style={styles.readAll}>{t('notifications.readAll')}</Text>
-        </Pressable>
-      </View>
-      <FlatList
-        data={items}
+    <TabPage>
+      <SectionList
+        sections={sections}
         keyExtractor={(n) => n.id}
-        contentContainerStyle={{ padding: space.lg, flexGrow: 1 }}
+        stickySectionHeadersEnabled={false}
+        contentContainerStyle={{ paddingHorizontal: space.lg, paddingBottom: space.lg, flexGrow: 1 }}
         refreshControl={<RefreshControl refreshing={q.isRefetching} onRefresh={() => void q.refetch()} />}
         ListEmptyComponent={q.isLoading ? undefined : <Muted style={{ textAlign: 'center', marginTop: 40 }}>{t('notifications.empty')}</Muted>}
-        renderItem={({ item }) => (
-          <Pressable onPress={() => open(item)} style={[styles.item, !item.read_at && styles.unread]}>
-            {!item.read_at && <View style={styles.dot} />}
-            <Text style={styles.itemTitle}>{item.title}</Text>
-            <Text style={styles.body}>{item.body}</Text>
-            <Text style={styles.date}>{formatDate(item.created_at.slice(0, 10))}</Text>
-          </Pressable>
+        renderSectionHeader={({ section }) => (
+          <View style={styles.sectionRow}>
+            <Text style={styles.section}>{section.title}</Text>
+            <View style={styles.count}>
+              <Text style={styles.countText}>{section.data.length}</Text>
+            </View>
+          </View>
         )}
+        renderItem={({ item }) => {
+          const tone = toneOf(item);
+          const action = item.type === 'DUE_SOON' ? t('loans.payNow') : item.data.contract_id ? t('notifications.viewDetail') : undefined;
+          const time = <Text style={styles.time}>{formatDateTime(item.created_at)}</Text>;
+          return (
+            <Pressable onPress={() => open(item)} style={{ marginBottom: space.md }}>
+              {tone ? (
+                <NoticeBox tone={tone} title={item.title} body={item.body} action={action} onAction={() => open(item)} footer={time} />
+              ) : (
+                <View style={styles.plain}>
+                  <Text style={styles.title}>{item.title}</Text>
+                  <Text style={styles.body}>{item.body}</Text>
+                  {time}
+                </View>
+              )}
+            </Pressable>
+          );
+        }}
       />
-    </SafeAreaView>
+    </TabPage>
   );
 }
 
 const styles = StyleSheet.create({
-  header: {
-    flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: space.lg, height: 56,
-    backgroundColor: colors.white,
-  },
-  title: { fontSize: font.h3, fontWeight: '700', color: colors.text },
-  readAll: { color: colors.primary, fontWeight: '600' },
-  item: { backgroundColor: colors.white, borderRadius: radius.lg, padding: space.lg, marginBottom: space.md },
-  unread: { borderLeftWidth: 3, borderLeftColor: colors.primary },
-  dot: { position: 'absolute', top: 14, right: 14, width: 8, height: 8, borderRadius: 4, backgroundColor: colors.primary },
-  itemTitle: { fontSize: font.body, fontWeight: '600', color: colors.text, marginBottom: 4, paddingRight: 16 },
-  body: { fontSize: font.small, color: colors.textMuted, lineHeight: 20 },
-  date: { fontSize: font.tiny, color: colors.textMuted, marginTop: space.sm },
+  sectionRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: space.lg, marginBottom: space.md },
+  section: { fontSize: font.body, fontWeight: '600', color: colors.text },
+  count: { minWidth: 20, height: 20, borderRadius: 10, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 5 },
+  countText: { fontSize: 11, fontWeight: '600', color: colors.text },
+  plain: { backgroundColor: colors.white, borderRadius: 10, padding: space.lg, gap: 6, borderWidth: 1, borderColor: colors.border },
+  title: { fontSize: font.body, fontWeight: '600', color: colors.text },
+  body: { fontSize: 15, lineHeight: 22, color: colors.textMuted },
+  time: { fontSize: 11, color: colors.textMuted, marginTop: 4 },
 });

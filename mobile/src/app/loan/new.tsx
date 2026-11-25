@@ -2,19 +2,21 @@ import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Text, TextInput } from '@/ui/typography';
 
 import { fetchQuote, useProducts } from '@/features/loans/api';
 import { firstPaymentDate } from '@/features/loans/dates';
 import { useLoanDraft } from '@/features/loans/draft';
 import { PaymentDayPicker } from '@/features/loans/PaymentDayPicker';
+import { PRODUCT_ICON } from '@/features/loans/productIcon';
 import { Steps } from '@/features/loans/Steps';
 import type { Quote } from '@/features/loans/types';
 import { showError } from '@/lib/errors';
 import { amountInWordsVi, formatDate, formatNumber, formatVnd, parseNumber } from '@/lib/format';
 import { termToMonths } from '@/lib/validators';
 import { colors, font, radius, space } from '@/theme';
-import { Button, Field, Screen, TextField } from '@/ui';
+import { Button, Field, ICON_BG as TINT, Screen, TextField } from '@/ui';
 
 export default function LoanInfo() {
   const { t, i18n } = useTranslation();
@@ -22,6 +24,7 @@ export default function LoanInfo() {
   const product = useProducts().data?.find((p) => p.id === d.productId);
   const [quote, setQuote] = useState<Quote | null>(null);
   const [quoting, setQuoting] = useState(false);
+  const [amountWidth, setAmountWidth] = useState(120);
   if (!product) return null;
 
   const months = termToMonths(d.termValue, d.termUnit);
@@ -57,19 +60,27 @@ export default function LoanInfo() {
       <Steps step={1} />
       <View style={styles.section}>
         <Text style={styles.label}>{t('loan.type')}</Text>
-        <Pressable onPress={() => router.back()}>
-          <Text style={styles.value}>{i18n.language === 'en' ? product.name_en : product.name} ▾</Text>
+        <Pressable onPress={() => router.back()} style={styles.productRow}>
+          <View style={[styles.productIcon, { backgroundColor: TINT[PRODUCT_ICON[product.icon]?.tint ?? 'red'] }]}>
+            <Ionicons name={PRODUCT_ICON[product.icon]?.icon ?? 'cash'} size={13} color={colors.white} />
+          </View>
+          <Text style={[styles.value, { flex: 1 }]}>{i18n.language === 'en' ? product.name_en : product.name}</Text>
+          <Ionicons name="caret-down" size={14} color={colors.text} />
         </Pressable>
       </View>
       <View style={styles.section}>
         <Text style={styles.label}>{t('loan.amount', { min: formatVnd(product.min_amount) })}</Text>
         <View style={styles.amountRow}>
+          {/* Hidden copy measures the number so "đ" sits right after it, as in the design. */}
+          <Text style={[styles.amount, styles.measure]} onLayout={(e) => setAmountWidth(e.nativeEvent.layout.width)}>
+            {formatNumber(d.amount) || '0'}
+          </Text>
           <TextInput
             testID="amount"
             value={formatNumber(d.amount)}
             onChangeText={(s) => update({ amount: parseNumber(s) })}
             keyboardType="number-pad"
-            style={styles.amount}
+            style={[styles.amount, { width: amountWidth + 6 }]}
           />
           <Text style={styles.currency}>đ</Text>
         </View>
@@ -131,9 +142,12 @@ const styles = StyleSheet.create({
   section: { backgroundColor: colors.white, padding: space.lg, marginBottom: 1 },
   label: { fontSize: font.body, color: colors.text, marginBottom: space.md },
   value: { fontSize: font.body, fontWeight: '600', color: colors.text },
+  productRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  productIcon: { width: 20, height: 20, borderRadius: 5, alignItems: 'center', justifyContent: 'center' },
+  measure: { position: 'absolute', opacity: 0, left: 0 },
   amountRow: { flexDirection: 'row', justifyContent: 'center', alignItems: 'flex-end' },
-  amount: { fontSize: 36, color: colors.text, textAlign: 'center', minWidth: 120 },
-  currency: { fontSize: 36, color: colors.primary, marginLeft: 4 },
+  amount: { fontSize: 36, color: colors.text, textAlign: 'right', padding: 0 },
+  currency: { fontSize: 36, color: colors.primary, marginLeft: 2 },
   words: { textAlign: 'center', color: colors.textMuted, fontSize: font.tiny },
   err: { color: colors.primary, fontSize: font.tiny, marginTop: 6, textAlign: 'center' },
   stepper: {

@@ -2,17 +2,18 @@ import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '@/ui/typography';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { secure } from '@/lib/storage';
 import { colors, font, radius, space } from '@/theme';
-import { Illustration, LanguageSwitch, Logo } from '@/ui';
+import { Button, Illustration, LanguageSwitch, Logo } from '@/ui';
 
 const SLIDES = [
-  { icon: 'phone-portrait-outline', title: 'onboarding.s1Title', body: 'onboarding.s1Body' },
-  { icon: 'shield-checkmark-outline', title: 'onboarding.s2Title', body: 'onboarding.s2Body' },
-  { icon: 'flash-outline', title: 'onboarding.s3Title', body: 'onboarding.s3Body' },
+  { image: 'onboarding1', title: 'onboarding.s1Title', body: 'onboarding.s1Body' },
+  { image: 'onboarding2', title: 'onboarding.s2Title', body: 'onboarding.s2Body' },
+  { image: 'onboarding3', title: 'onboarding.s3Title', body: 'onboarding.s3Body' },
 ] as const;
 
 export default function Onboarding() {
@@ -30,7 +31,7 @@ export default function Onboarding() {
         <LanguageSwitch />
       </View>
       <View style={{ flex: 1, justifyContent: 'center' }}>
-        <Illustration icon={s.icon} />
+        <Illustration image={s.image} height={260} />
         <Text style={styles.title}>{t(s.title)}</Text>
         <Text style={styles.body}>{t(s.body)}</Text>
       </View>
@@ -39,17 +40,18 @@ export default function Onboarding() {
           <View key={k} style={[styles.dot, k <= i && styles.dotOn]} />
         ))}
       </View>
-      <View style={styles.bottom}>
-        <Pressable style={styles.skip} onPress={finish}>
-          <Text style={styles.skipText}>{t('common.skip')}</Text>
-        </Pressable>
-        <Pressable
-          accessibilityLabel="next"
-          style={styles.next}
-          onPress={() => (i < SLIDES.length - 1 ? setI(i + 1) : finish())}>
-          <Ionicons name="chevron-forward" size={22} color={colors.white} />
-        </Pressable>
-      </View>
+      {i < SLIDES.length - 1 ? (
+        <View style={styles.bottom}>
+          <Pressable style={styles.skip} onPress={finish}>
+            <Text style={styles.skipText}>{t('common.skip')}</Text>
+          </Pressable>
+          <Pressable accessibilityLabel="next" style={styles.next} onPress={() => setI(i + 1)}>
+            <Ionicons name="chevron-forward" size={22} color={colors.white} />
+          </Pressable>
+        </View>
+      ) : (
+        <Button title={t('common.join')} onPress={finish} />
+      )}
     </SafeAreaView>
   );
 }
@@ -57,7 +59,7 @@ export default function Onboarding() {
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.white, padding: space.lg },
   top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  title: { fontSize: 32, fontWeight: '700', color: colors.text, marginBottom: space.md },
+  title: { fontSize: 34, fontWeight: '600', color: colors.text, marginBottom: space.md },
   body: { fontSize: font.body, color: colors.textMuted, lineHeight: 24 },
   dots: { flexDirection: 'row', justifyContent: 'center', gap: 10, marginVertical: space.xl },
   dot: { width: 7, height: 7, borderRadius: 4, borderWidth: 1, borderColor: colors.textMuted },

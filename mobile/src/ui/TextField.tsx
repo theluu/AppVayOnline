@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, type TextInputProps, View } from 'react-native';
+import { Pressable, StyleSheet, type TextInputProps, View } from 'react-native';
+import { Text, TextInput } from './typography';
 
 import { colors, font, radius } from '@/theme';
 
@@ -10,18 +11,24 @@ type Props = TextInputProps & {
   error?: string | null;
   secure?: boolean;
   right?: React.ReactNode;
+  /** Green "accepted" state from the design (e.g. a phone number that passes validation). */
+  valid?: boolean;
 };
 
-export function TextField({ label, icon, error, secure, right, value, style, ...rest }: Props) {
+export function TextField({ label, icon, error, secure, right, valid, value, style, ...rest }: Props) {
   const [hidden, setHidden] = useState(!!secure);
   const [focused, setFocused] = useState(false);
   const showLabel = focused || !!value;
   return (
     <View style={styles.wrap}>
-      <View style={[styles.box, focused && styles.focused, !!error && styles.errorBox]}>
+      <View style={[styles.box, focused && styles.focused, !!valid && !error && styles.valid, !!error && styles.errorBox]}>
         {icon && <Ionicons name={icon} size={22} color={colors.textMuted} style={styles.icon} />}
         <View style={styles.inner}>
-          {showLabel && <Text style={styles.label}>{label}</Text>}
+          {showLabel && (
+            <Text style={[styles.label, focused && { color: colors.info }, !!valid && !error && { color: colors.success }]}>
+              {label}
+            </Text>
+          )}
           <TextInput
             {...rest}
             value={value}
@@ -41,7 +48,7 @@ export function TextField({ label, icon, error, secure, right, value, style, ...
         </View>
         {secure && (
           <Pressable onPress={() => setHidden((h) => !h)} hitSlop={10} accessibilityLabel="toggle-secure">
-            <Ionicons name={hidden ? 'eye-off-outline' : 'eye-outline'} size={22} color={colors.textMuted} />
+            <Ionicons name={hidden ? 'eye-outline' : 'eye-off-outline'} size={22} color={colors.textMuted} />
           </Pressable>
         )}
         {right}
@@ -57,13 +64,14 @@ const styles = StyleSheet.create({
     minHeight: 58,
     borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: radius.md,
+    borderRadius: radius.sm + 2,
     paddingHorizontal: 14,
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: colors.white,
   },
-  focused: { borderColor: colors.primary },
+  focused: { borderColor: colors.info },
+  valid: { borderColor: colors.success },
   errorBox: { borderColor: colors.primary },
   icon: { marginRight: 12 },
   inner: { flex: 1, justifyContent: 'center', paddingVertical: 6 },

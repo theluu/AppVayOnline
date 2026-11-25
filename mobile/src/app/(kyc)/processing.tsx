@@ -1,13 +1,15 @@
 import { router } from 'expo-router';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { kycApi } from '@/features/kyc/api';
 import { useKyc } from '@/features/kyc/store';
 import { errorMessage } from '@/lib/errors';
-import { colors, space } from '@/theme';
-import { H1, Illustration, Muted, Screen } from '@/ui';
+import { colors, font, space } from '@/theme';
+import { Illustration } from '@/ui';
+import { Text } from '@/ui/typography';
 
 export default function Processing() {
   const { t } = useTranslation();
@@ -28,13 +30,27 @@ export default function Processing() {
       });
   }, []);
   return (
-    <Screen>
+    <SafeAreaView style={styles.safe}>
+      <Text style={styles.title}>{t('kyc.processing')}</Text>
       <View style={{ flex: 1, justifyContent: 'center' }}>
-        <Illustration icon="hourglass-outline" />
-        <H1>{t('kyc.processing')}</H1>
-        <Muted style={{ marginBottom: space.xl }}>{t('kyc.processingBody')}</Muted>
-        <ActivityIndicator size="large" color={colors.primary} />
+        <Illustration image="verifying" height={290} />
       </View>
-    </Screen>
+      <View style={styles.steps}>
+        {[t('kyc.stepPersonal'), t('kyc.stepFaceData'), t('kyc.stepIdData')].map((label) => (
+          <View key={label} style={styles.step}>
+            <ActivityIndicator size="small" color={colors.text} />
+            <Text style={styles.stepText}>{label}</Text>
+          </View>
+        ))}
+      </View>
+    </SafeAreaView>
   );
 }
+
+const styles = StyleSheet.create({
+  safe: { flex: 1, backgroundColor: colors.white, padding: space.lg },
+  title: { fontSize: 30, lineHeight: 42, fontWeight: '600', color: colors.text, marginTop: space.lg },
+  steps: { alignItems: 'center', gap: space.md, marginBottom: space.xl },
+  step: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  stepText: { fontSize: font.body, color: colors.text },
+});

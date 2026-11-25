@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import { useKyc } from '@/features/kyc/store';
 import { type Profile, useAuth } from '@/stores/auth';
-import { Button, H1, Illustration, Muted, Screen } from '@/ui';
+import { ResultView } from '@/ui';
 
 export default function KycSuccess() {
   const { t } = useTranslation();
@@ -14,10 +14,11 @@ export default function KycSuccess() {
     await useAuth.getState().setUser(JSON.parse(profile) as Profile);
   };
   return (
-    <Screen footer={<Button title={t('common.continue')} onPress={finish} />}>
-      <Illustration icon="checkmark-done-circle-outline" />
-      <H1>{t('kyc.successTitle')}</H1>
-      <Muted>{t('kyc.successBody')}</Muted>
-    </Screen>
+    <ResultView
+      ok
+      title={t('kyc.successTitle')}
+      body={t('kyc.successBody')}
+      primary={{ title: t('common.continue'), onPress: () => void finish() }}
+    />
   );
 }

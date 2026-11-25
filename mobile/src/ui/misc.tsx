@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, View, type ViewStyle } from 'react-native';
+import { Image, type ImageSourcePropType, Pressable, StyleSheet, View, type ViewStyle } from 'react-native';
+import { Text } from './typography';
 
 import { colors, font, radius, space } from '@/theme';
 
@@ -67,25 +68,33 @@ export function Checkbox({
   );
 }
 
-const ICON_BG: Record<string, string> = {
+export const ICON_BG: Record<string, string> = {
   red: '#F7685B', blue: '#3B9AF5', orange: '#F78A4E', green: '#5FB35F', teal: '#26B5A0', purple: '#9B86E8',
 };
 
 export function ListItem({
-  title, icon, tint = 'red', onPress, badge, subtitle, right,
+  title, icon, tint = 'red', onPress, badge, subtitle, right, flat, small, titleStyle,
 }: {
   title: string; icon?: keyof typeof Ionicons.glyphMap; tint?: keyof typeof ICON_BG; onPress?: () => void;
   badge?: number; subtitle?: string; right?: ReactNode;
+  /** Full-width row with a divider instead of a floating card (design: product list, profile menu). */
+  flat?: boolean;
+  /** Smaller icon tile (profile menu). */
+  small?: boolean;
+  titleStyle?: object;
 }) {
   return (
-    <Pressable onPress={onPress} style={({ pressed }) => [styles.item, pressed && { opacity: 0.8 }]}>
+    <Pressable
+      onPress={onPress}
+      disabled={!onPress}
+      style={({ pressed }) => [flat ? styles.flatItem : styles.item, small && styles.smallItem, pressed && { opacity: 0.8 }]}>
       {icon && (
-        <View style={[styles.itemIcon, { backgroundColor: ICON_BG[tint] }]}>
-          <Ionicons name={icon} size={20} color={colors.white} />
+        <View style={[small ? styles.itemIconSmall : styles.itemIcon, { backgroundColor: ICON_BG[tint] }]}>
+          <Ionicons name={icon} size={small ? 14 : 20} color={colors.white} />
         </View>
       )}
       <View style={{ flex: 1 }}>
-        <Text style={styles.itemTitle}>{title}</Text>
+        <Text style={[styles.itemTitle, small && { fontSize: 15 }, titleStyle]}>{title}</Text>
         {!!subtitle && <Text style={styles.muted}>{subtitle}</Text>}
       </View>
       {!!badge && (
@@ -98,12 +107,29 @@ export function ListItem({
   );
 }
 
-export function Illustration({ icon }: { icon: keyof typeof Ionicons.glyphMap }) {
-  // Placeholder cho hình minh hoạ trong Figma – thay bằng asset thật khi export từ Figma.
+export const ILLUSTRATIONS = {
+  onboarding1: require('../../assets/images/design/onboarding-1.png'),
+  onboarding2: require('../../assets/images/design/onboarding-2.png'),
+  onboarding3: require('../../assets/images/design/onboarding-3.png'),
+  prelogin: require('../../assets/images/design/prelogin.png'),
+  verifying: require('../../assets/images/design/verifying.png'),
+} satisfies Record<string, ImageSourcePropType>;
+
+/** Design illustration if `image` is given, otherwise an icon placeholder. */
+export function Illustration({
+  icon, image, height = 240,
+}: { icon?: keyof typeof Ionicons.glyphMap; image?: keyof typeof ILLUSTRATIONS; height?: number }) {
+  if (image) {
+    return (
+      <View style={styles.illu}>
+        <Image source={ILLUSTRATIONS[image]} style={{ width: '100%', height }} resizeMode="contain" />
+      </View>
+    );
+  }
   return (
     <View style={styles.illu}>
       <View style={styles.illuInner}>
-        <Ionicons name={icon} size={72} color={colors.primary} />
+        <Ionicons name={icon ?? 'image-outline'} size={72} color={colors.primary} />
       </View>
     </View>
   );
@@ -118,8 +144,8 @@ export function Notice({ children, tone = 'warning' }: { children: ReactNode; to
 
 const styles = StyleSheet.create({
   card: { backgroundColor: colors.card, borderRadius: radius.lg, padding: space.lg, marginBottom: space.md },
-  h1: { fontSize: font.h1, fontWeight: '700', color: colors.text, marginBottom: space.sm },
-  muted: { fontSize: font.small, color: colors.textMuted, lineHeight: 20 },
+  h1: { fontSize: font.h1, fontWeight: '600', color: colors.text, marginBottom: space.sm, lineHeight: 38 },
+  muted: { fontSize: 15, color: colors.textMuted, lineHeight: 22 },
   section: { fontSize: font.tiny, fontWeight: '700', color: colors.text, marginTop: space.lg, marginBottom: space.sm, letterSpacing: 0.5 },
   fieldLabel: { fontSize: font.tiny, color: colors.textMuted, marginBottom: 2 },
   fieldValue: { fontSize: font.body, color: colors.text },
@@ -138,7 +164,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row', alignItems: 'center', backgroundColor: colors.white, padding: 16,
     borderRadius: radius.lg, marginBottom: space.md, gap: 14,
   },
+  flatItem: {
+    flexDirection: 'row', alignItems: 'center', backgroundColor: colors.white, paddingHorizontal: space.lg,
+    paddingVertical: 18, gap: 14, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border,
+  },
+  smallItem: { paddingVertical: 13 },
   itemIcon: { width: 40, height: 40, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
+  itemIconSmall: { width: 24, height: 24, borderRadius: 6, alignItems: 'center', justifyContent: 'center' },
   itemTitle: { fontSize: font.body, color: colors.text },
   count: {
     minWidth: 22, height: 22, borderRadius: 11, backgroundColor: colors.primary, alignItems: 'center',
